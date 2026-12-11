@@ -1,0 +1,68 @@
+# Android Platform
+
+Store and OS rules for Android. Stack build details live in `stacks/`.
+
+## Distribution and policy
+
+- Distribute through the Android App Bundle (AAB) format only. Play
+  generates device artifacts (APK splits by ABI, density, and language)
+  from the bundle.
+- Target the API level Google Play requires for new submissions and
+  updates in the release year. Take the framework default and re-check
+  annually; do not hardcode a target API number in standards or project
+  docs.
+- Set `minSdkVersion` deliberately from your audience data, then keep it
+  under review; every level you add costs testing surface.
+- Verify arm64-v8a support in the delivered artifact. Verify every native
+  library is compatible with the 16 KB memory page size requirement.
+- Maintain the Play Console Data Safety declaration from the inventory in
+  `core/security.md`. Re-verify it whenever an SDK changes data behavior.
+
+## Size measurement
+
+Record all three per release (see `core/performance-principles.md`):
+
+1. AAB file size.
+2. Universal APK size (built for local and device testing).
+3. Play Console delivery (download) size for a reference device
+   configuration. The 15 MB and 25 MB budgets apply to this number.
+
+Analyze the bundle with Android Studio APK Analyzer or
+`bundletool dump size` before production releases. Investigate growth
+over 10% release over release.
+
+## Build hardening
+
+- Release builds: code shrinking and optimization (R8) and resource
+  shrinking where the framework build supports them. Verify in the actual
+  release output; never assume a flag took effect.
+- Strip debug symbols from distributed native libraries where appropriate.
+- No development tools or debugging libraries in release variants.
+- Signing credentials in the pipeline secret store, never in git. Verify
+  signing configuration before each release.
+
+## Runtime requirements
+
+- Request permissions at point of use with rationale; test denial paths.
+- No unnecessary background or foreground services; declare them with the
+  correct type and justification.
+- Handle lifecycle events, process recreation, configuration changes, and
+  Android back navigation (gesture and button) correctly.
+- Test edge-to-edge layout, keyboard insets, display cutouts, and font
+  scaling on the reference device.
+- Cleartext HTTP is off by default in modern Android; keep it off. HTTPS
+  only, following `core/security.md`.
+- Protect sensitive data in backups with backup rules
+  (`allowBackup` and data extraction rules).
+
+## Quality signals after release
+
+Monitor Android vitals in Play Console: crash rate, ANR rate, cold start
+time, excessive battery use, and slow rendering. Treat regressions like
+size regressions: investigate, fix, and document.
+
+## Release flow
+
+Internal track first, then staged rollout where appropriate. Document the
+rollback and hotfix procedure in the project README. Full gate list in
+`release/release-checklist.md`.

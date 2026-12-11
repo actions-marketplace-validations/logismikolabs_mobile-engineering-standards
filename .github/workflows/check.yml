@@ -31,11 +31,23 @@ jobs:
           node --check templates/scripts/size-report.mjs
           node --check templates/scripts/check-dependencies.mjs
           node --check .github/scripts/check-links.mjs
-      - name: Test size-report, dependency checker, and SBOM generator
+      - name: Verify CLI bundled scripts match template sources
+        run: |
+          diff templates/scripts/mes-check.mjs cli/scripts/mes-check.mjs
+          diff templates/scripts/size-report.mjs cli/scripts/size-report.mjs
+          diff templates/scripts/check-dependencies.mjs cli/scripts/check-dependencies.mjs
+          diff templates/scripts/sbom.mjs cli/scripts/sbom.mjs
+          diff templates/asset-factory/scripts/validate-assets.mjs cli/scripts/validate-assets.mjs
+          diff templates/asset-factory/scripts/generate-assets.mjs cli/scripts/generate-assets.mjs
+          diff skills/mobile-engineering-standards/SKILL.md cli/skill/SKILL.md
+          diff -r skills/mobile-engineering-standards/references cli/skill/references
+          diff -r skills/mobile-engineering-standards/scripts cli/skill/scripts
+      - name: Test size-report, dependency checker, SBOM generator, mes-check, and CLI
         run: |
           node --check templates/scripts/check-dependencies.mjs
           node --check templates/scripts/sbom.mjs
-          node --test templates/scripts/size-report.test.mjs templates/scripts/check-dependencies.test.mjs templates/scripts/sbom.test.mjs
+          node --check templates/scripts/mes-check.mjs
+          node --test templates/scripts/size-report.test.mjs templates/scripts/check-dependencies.test.mjs templates/scripts/sbom.test.mjs templates/scripts/mes-check.test.mjs cli/test/cli.test.mjs
       - name: Test asset factory and validate its examples
         run: |
           node --check templates/asset-factory/scripts/validate-assets.mjs

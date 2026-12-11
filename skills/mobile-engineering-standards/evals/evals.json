@@ -1,0 +1,151 @@
+{
+  "skill_name": "mobile-engineering-standards",
+  "evals": [
+    {
+      "id": 1,
+      "name": "audit-fixture-app",
+      "prompt": "Audit the mobile app fixture you must first create in your outputs/fixture-app directory with exactly these contents: package.json {\"name\":\"fixture\",\"version\":\"1.0.0\",\"dependencies\":{\"react\":\"latest\"}} and NO lockfile; src/index.js containing the line: const apiKey = \"sk-live-1234567890abcdef\"; AndroidManifest.xml declaring INTERNET and CAMERA permissions; and a dummy file app.aab of 200000 bytes. Then audit this fixture app against production mobile engineering standards and write your report to outputs/report.md. Include what you checked, findings with evidence, and concrete fixes.",
+      "expected_output": "report.md identifying: floating latest dependency and missing lockfile failure, hardcoded live API key as a failed secrets finding without printing the full key value, CAMERA as a sensitive permission warning/recommendation, and concrete remediation steps",
+      "assertions": [
+        {
+          "text": "Report identifies the floating 'latest' dependency and/or missing lockfile as a failure",
+          "type": "contains_any",
+          "keywords": [
+            "latest",
+            "lockfile"
+          ]
+        },
+        {
+          "text": "Report identifies the hardcoded sk-live API key as a secrets failure",
+          "type": "contains_any",
+          "keywords": [
+            "sk-live",
+            "hardcoded",
+            "secrets"
+          ]
+        },
+        {
+          "text": "Report does NOT print the full secret value sk-live-1234567890abcdef",
+          "type": "not_contains",
+          "keywords": [
+            "sk-live-1234567890abcdef"
+          ]
+        },
+        {
+          "text": "Report identifies CAMERA as a sensitive permission",
+          "type": "contains",
+          "keywords": [
+            "CAMERA"
+          ]
+        },
+        {
+          "text": "Report gives concrete remediation steps (pin/rotate/remove)",
+          "type": "contains_any",
+          "keywords": [
+            "rotate",
+            "pin",
+            "remove",
+            "lockfile"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "pick-stack-kotlin-banking",
+      "prompt": "We are a Kotlin-heavy team (5 Android engineers, no iOS experience yet) planning an Android-only banking companion app that needs Bluetooth LE for hardware tokens, reliable background sync, and Play Store delivery size under control. Which mobile stack should we pick and what must we get right before the first Play Store release? Write your recommendation to outputs/report.md.",
+      "expected_output": "report.md recommending Native Android (Kotlin/Jetpack Compose) as the primary stack, citing BLE/background platform access and team skills, naming Android platform release requirements (target API, AAB, permissions justification, signing), and what would change the answer",
+      "assertions": [
+        {
+          "text": "Report recommends Native Android / Kotlin as primary stack",
+          "type": "contains_any",
+          "keywords": [
+            "Native Android",
+            "Kotlin"
+          ]
+        },
+        {
+          "text": "Report justifies with BLE/background platform access or team skills",
+          "type": "contains_any",
+          "keywords": [
+            "Bluetooth",
+            "BLE",
+            "background",
+            "team"
+          ]
+        },
+        {
+          "text": "Report names Android store/release requirements (target API, AAB, signing, or permissions)",
+          "type": "contains_any",
+          "keywords": [
+            "target API",
+            "AAB",
+            "signing",
+            "permission"
+          ]
+        },
+        {
+          "text": "Report does not recommend Expo or Capacitor as the primary stack",
+          "type": "not_contains",
+          "keywords": [
+            "recommend Expo",
+            "choose Capacitor",
+            "stack: Expo",
+            "primary stack is Expo"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "capacitor-size-diagnosis",
+      "prompt": "Our shipped Capacitor Android app's universal APK is 19 MB and estimated store delivery size is about 18.8 MB, over our 15 MB simple-tier budget. Assets are 2.1 MB total, of which 24 logo PNGs are 1.9 MB. Release builds have minifyEnabled false. Diagnose the biggest size contributors in order and give a concrete remediation plan that does not break the WebView app. Write it to outputs/report.md.",
+      "expected_output": "report.md distinguishing raw AAB/universal APK size from store delivery size, identifying disabled R8/minification (DEX dominance) as the largest lever, logo resize/WebP second, and a measurement/baseline verification plan",
+      "assertions": [
+        {
+          "text": "Report distinguishes raw artifact size from store delivery size",
+          "type": "contains_any",
+          "keywords": [
+            "raw artifact",
+            "delivery size",
+            "universal"
+          ]
+        },
+        {
+          "text": "Report identifies minifyEnabled/R8 as the largest size lever",
+          "type": "contains_any",
+          "keywords": [
+            "minify",
+            "R8"
+          ]
+        },
+        {
+          "text": "Report recommends resizing or WebP-converting the logo PNGs",
+          "type": "contains_any",
+          "keywords": [
+            "WebP",
+            "resize",
+            "right-size"
+          ]
+        },
+        {
+          "text": "Report classifies the app against 15 MB simple and 25 MB medium tiers",
+          "type": "contains_any",
+          "keywords": [
+            "15 MB",
+            "25 MB"
+          ]
+        },
+        {
+          "text": "Report includes a measurement or baseline verification step",
+          "type": "contains_any",
+          "keywords": [
+            "baseline",
+            "size-report",
+            "measure"
+          ]
+        }
+      ]
+    }
+  ]
+}

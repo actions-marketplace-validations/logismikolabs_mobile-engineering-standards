@@ -32,6 +32,19 @@ Copy the workflow template for your stack from `templates/<stack>/`
 - Any new permission, background mode, native module, or plugin
 - Any asset over roughly 500 KB added without a compression note
 
+## The mes-check aggregator
+
+`templates/scripts/mes-check.mjs` runs the mechanical checks above from
+one command and reads thresholds from the project's declared
+`quality-gates.json` (see `templates/quality-gates.json`): dependency
+policy, asset validation when a manifest exists, and the artifact size
+gate (`--artifact` plus optional `--store-size-bytes`) using the
+configured growth threshold and store delivery ceiling. Missing
+optional inputs report as skipped. Add it to the project check command
+after copying `templates/scripts/` into `scripts/`; the Expo starter
+already wires it as `npm run check:standards`. Options and exit codes:
+`tooling/reference.md`.
+
 ## Size reporting in CI
 
 Run `templates/scripts/size-report.mjs` against the produced artifact

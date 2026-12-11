@@ -12,9 +12,10 @@
     "test": "jest",
     "doctor": "expo-doctor",
     "check:deps": "node scripts/check-dependencies.mjs",
-    "check": "npm run typecheck && npm run lint && npm test && npm run doctor && npm run check:deps",
+    "check": "npm run typecheck && npm run lint && npm test && npm run doctor && npm run check:deps && npm run check:standards",
     "size:baseline": "node scripts/size-report.mjs",
-    "assets:validate": "node scripts/validate-assets.mjs assets-manifest.json"
+    "assets:validate": "node scripts/validate-assets.mjs assets-manifest.json",
+    "check:standards": "node scripts/mes-check.mjs"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",

@@ -5,6 +5,28 @@ One entry per reusable script. Each entry names the concept it serves
 Scripts live in `templates/scripts/` and `templates/asset-factory/scripts/`;
 copy them into a project unchanged.
 
+## mes-check.mjs
+
+Concept: the standards check aggregate (`ci-gates.md`). Runs the sibling
+scripts below against the project and one quality gates config.
+
+Usage: `node scripts/mes-check.mjs [--dir <path>] [--config <path>] [--artifact <path>] [--store-size-bytes <n>] [--app-id <id>] [--links] [--project-check] [--skip <list>] [--json]`
+
+Checks: config (`quality-gates.json` parses when present; absent is
+skipped), deps (`check-dependencies.mjs`), assets (`validate-assets.mjs`
+when `assets-manifest.json` exists), size (`size-report.mjs --check
+--strict` using `--threshold` and `--max-store-bytes` from the config
+when an `--artifact` is supplied), secrets (pattern scan for private
+keys, cloud access keys, live API keys, and hardcoded credentials in
+source files; placeholder values are ignored), permissions (Android
+manifest permission inventory with sensitive permissions reported as
+warnings, iOS usage-description inventory), expo (`expo-doctor` when
+installed in the project), links (only with `--links` and a sibling
+`check-links.mjs`), and project (`npm run check` only with
+`--project-check`). Missing optional inputs skip, they do not fail.
+Exit codes: 0 all run checks passed, 1 any check failed, 2 usage,
+3 config IO or parse error.
+
 ## size-report.mjs
 
 Concept: artifact baselines and growth gates

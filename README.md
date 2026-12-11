@@ -254,6 +254,8 @@ Copy them into a project and they work as-is on Windows, macOS, and Linux CI.
 | Tool | Command | What it proves |
 |---|---|---|
 | Size baselines | `node scripts/size-report.mjs app.aab --check --strict --json` | Per-artifact growth against independent baselines (AAB, APK, IPA, JS bundle, asset bundle), budgets, exit codes 0 to 3 |
+| Standards doctor (CLI) | `npx @theawesomenayak/mes doctor` or `mes doctor` after install | One scan over config, dependencies, secrets, permissions, assets, and artifact size |
+| Agent skill install | `npx @theawesomenayak/mes skill install` | Installs the bundled agent skill into your skills directory |
 | Dependency policy | `node scripts/check-dependencies.mjs` | Lockfile committed, no floating or local production specs |
 | SBOM | `node scripts/sbom.mjs --lockfile package-lock.json --out sbom.cdx.json` | CycloneDX inventory with licenses and hashes ([`tooling/sbom.md`](tooling/sbom.md)) |
 | Asset validator | `node tools/asset-factory/scripts/validate-assets.mjs assets-manifest.json --scan src/assets` | Dimensions, formats, sizes, SVG safety, duplicates, unregistered files |

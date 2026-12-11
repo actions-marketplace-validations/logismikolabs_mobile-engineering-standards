@@ -1,0 +1,43 @@
+{
+  "name": "@theawesomenayak/mes",
+  "version": "1.1.0",
+  "description": "MES Doctor: scan mobile apps against the Mobile Engineering Standards (size baselines, dependency policy, asset validation, SBOM).",
+  "type": "module",
+  "bin": {
+    "mes": "./bin/mes.js"
+  },
+  "files": [
+    "bin",
+    "scripts",
+    "skill"
+  ],
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "keywords": [
+    "expo",
+    "react-native",
+    "android",
+    "ios",
+    "capacitor",
+    "flutter",
+    "mobile",
+    "doctor",
+    "standards",
+    "app-size",
+    "cli"
+  ],
+  "license": "MIT",
+  "homepage": "https://theawesomenayak.github.io/mobile-engineering-standards/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/theawesomenayak/mobile-engineering-standards.git",
+    "directory": "cli"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

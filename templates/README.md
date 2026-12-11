@@ -4,6 +4,7 @@ Copy the folder for your stack, then adapt. Shared pieces first:
 
 | Template | Where it goes |
 |---|---|
+| `scripts/mes-check.mjs` | Copy to `scripts/`. Aggregator: config, deps, assets, size (with `quality-gates.json` thresholds), optional links and project check. |
 | `scripts/size-report.mjs` | Copy to `scripts/` in the project. Independent baselines per artifact type, platform, and app id; `--json` reports for CI. Works for `.aab`, `.apk`, `.ipa`, JavaScript bundles, and asset bundles. |
 | `scripts/check-dependencies.mjs` | Copy to `scripts/`. Mechanical dependency policy gate (lockfile present, no floating or local production specs). |
 | `scripts/sbom.mjs` | Copy to `scripts/`. CycloneDX SBOM generation from `package-lock.json`. |
