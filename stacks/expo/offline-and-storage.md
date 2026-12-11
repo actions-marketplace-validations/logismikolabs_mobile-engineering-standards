@@ -52,7 +52,7 @@ Universal rules: `../../core/networking-and-data.md` and
 ## Bundle versus downloaded content
 
 Files that ship with the app count against the size budget on every
-install. Content packs, level data, and media libraries that are
-downloaded after first launch keep the base artifact small and put the
-cost on the user's connection, with progress, resume, and integrity
+install. Content packs, level data, and media libraries downloaded after
+first launch keep the base artifact small. The cost lands on the user's
+connection instead: downloads need progress, resume, and integrity
 checks (checksum recorded in the asset manifest or content metadata).

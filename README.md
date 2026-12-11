@@ -240,7 +240,7 @@ runs lockfile install, typecheck, lint, tests, doctor checks,
 dependency policy validation, and asset validation with read-only
 permissions and no signing credentials. Production artifact validation
 runs only from release branches, tags, or manual dispatch inside a
-protected environment: it builds the AAB (and the IPA on a macOS runner
+protected environment. It builds the AAB (and the IPA on a macOS runner
 when iOS is configured), gates size per artifact type, and uploads
 JSON reports. Every third-party action in the templates is pinned to a
 reviewed commit SHA.
@@ -276,10 +276,10 @@ recorded. The pipeline guide is [`tooling/asset-pipeline.md`](tooling/asset-pipe
 ## Expo starter
 
 [`templates/expo-starter/`](templates/expo-starter/README.md) is a
-working starting point, not a pile of snippets: Expo Router routes, a
-root error boundary, strict TypeScript, structured logging with secret
-redaction, centralized networking with cancellation and idempotent
-retries, SecureStore and SQLite examples, shared loading, error, and
+working starting point. It includes Expo Router routes with a root error
+boundary, strict TypeScript, structured logging with secret redaction,
+and centralized networking with cancellation and idempotent retries. It
+also ships SecureStore and SQLite examples, shared loading, error, and
 empty states, Jest tests, EAS profiles, and the CI workflows above. The
 adoption sequence in its README creates a fresh Expo app, overlays the
 starter, re-pins versions with `expo install`, and records the first
@@ -308,7 +308,7 @@ default.
    Native heavy libraries, plugins, and SDKs need explicit justification
    against the budget.
 3. **Fast where it hurts.** Startup path, lists, and animation get the
-   profiling budget first. Memoisation and micro-optimisation follow
+   profiling budget first. Memoization and micro-optimization follow
    evidence.
 4. **Secure and private by construction.** Secrets in platform secure
    storage, minimal permissions and data, one inventory behind both
@@ -383,13 +383,13 @@ Pilots move a track from draft to piloted, with the evidence attached.
 ```text
 mobile-engineering-standards/
 ├── AGENTS.md                  # condensed core ruleset plus platform/stack selector
-├── core/                      # budgets · dependency policy · security · accessibility
+├── core/                      # budgets · dependency policy · security · accessibility · glossary
 │                              # testing · networking and data · assets · architecture
 ├── platforms/                 # android.md · ios.md
 ├── stacks/                    # expo-react-native · capacitor · native-android
 │                              # native-ios · flutter · expo/ (deep guides)
 ├── release/                   # shared gates and acceptance checklist
-├── tooling/                   # CI gates · dependency audit · SBOM · asset pipeline
+├── tooling/                   # CI gates · dependency audit · SBOM · asset pipeline · reference
 ├── templates/                 # scripts · per-stack workflows · asset factory · expo starter
 ├── assets/                    # logo · banner · illustrations
 └── docs/BRAND.md              # identity, palette, voice, maturity labels
@@ -400,6 +400,15 @@ Paths from the earlier Expo/Android-only layout (`performance/`,
 one-line redirect stubs to the new locations.
 
 </details>
+
+## Website
+
+The documentation site lives at
+<https://theawesomenayak.github.io/mobile-engineering-standards/>.
+It is built with Astro from the same Markdown standards in this
+repository (synced at build time by `site/scripts/sync-docs.mjs`) and
+deployed to GitHub Pages by `.github/workflows/pages.yml`. To build it
+locally, run `npm ci && npm run build` inside `site/`.
 
 ## Contributing
 

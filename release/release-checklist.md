@@ -25,12 +25,12 @@ Platform items apply to the stores you ship to.
       iPhone 12 for iOS), median of cold starts
 - [ ] Animation at target frame rate on the reference device; no dropped
       frame regressions in lists or transitions
-- [ ] Memory behaviour checked under backgrounding and memory pressure
+- [ ] Memory behavior checked under backgrounding and memory pressure
 
-## Device and behaviour
+## Device and behavior
 
 - [ ] Tested on physical reference devices, release build
-- [ ] Offline and poor-network behaviour verified
+- [ ] Offline and poor-network behavior verified
 - [ ] Permission denial paths verified; permissions minimal, justified,
       and purpose strings reviewed (Android runtime permissions, iOS
       Info.plist usage descriptions)

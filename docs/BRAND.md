@@ -1,6 +1,6 @@
 # Brand Guide
 
-How this project looks and sounds, so contributions stay recognisable.
+How this project looks and sounds, so contributions stay recognizable.
 
 ## Identity
 
@@ -37,7 +37,9 @@ can't keep. Targets are stated as targets; measurements as measurements.
 
 Rule: teal carries the brand; amber marks the single most important point
 in a composition (a needle, a peak, one pill). If everything is amber,
-nothing is.
+nothing is. Keyboard focus is deep teal (`#0f766e`) on light surfaces and
+bright teal (`#2dd4bf`) on dark surfaces, never amber: amber stays a brand
+accent, focus stays a state.
 
 ## Typography
 

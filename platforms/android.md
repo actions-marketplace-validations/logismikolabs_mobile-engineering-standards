@@ -16,7 +16,7 @@ Store and OS rules for Android. Stack build details live in `stacks/`.
 - Verify arm64-v8a support in the delivered artifact. Verify every native
   library is compatible with the 16 KB memory page size requirement.
 - Maintain the Play Console Data Safety declaration from the inventory in
-  `core/security.md`. Re-verify it whenever an SDK changes data behaviour.
+  `core/security.md`. Re-verify it whenever an SDK changes data behavior.
 
 ## Size measurement
 

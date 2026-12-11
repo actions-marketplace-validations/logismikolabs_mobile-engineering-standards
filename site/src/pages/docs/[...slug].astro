@@ -1,0 +1,172 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { GUIDE_GROUPS, docOrderIndex } from '../../lib/groups';
+
+const base = (import.meta.env.BASE_URL || '').replace(/\/$/, '');
+const u = (p: string) => `${base}/${p.replace(/^\//, '')}`;
+const siteRoot = String(Astro.site).replace(/\/$/, '');
+
+export async function getStaticPaths() {
+  const entries = await getCollection('docs');
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const all = await getCollection('docs');
+
+const GROUP_ORDER = ['core', 'platforms', 'stacks', 'stacks-expo', 'tooling', 'release', 'templates', 'agents'];
+const GROUP_LABELS: Record<string, string> = {
+  ...Object.fromEntries(Object.entries(GUIDE_GROUPS).map(([k, v]) => [k, v.title])),
+  'stacks-expo': 'Expo deep guides',
+};
+
+function groupKey(id: string) {
+  if (id.startsWith('stacks/expo/')) return 'stacks-expo';
+  return id.split('/')[0];
+}
+
+const sorted = [...all].sort((a, b) => {
+  const ga = GROUP_ORDER.indexOf(groupKey(a.id));
+  const gb = GROUP_ORDER.indexOf(groupKey(b.id));
+  if (ga !== gb) return ga - gb;
+  const oa = docOrderIndex(a.id);
+  const ob = docOrderIndex(b.id);
+  return oa !== ob ? oa - ob : a.id.localeCompare(b.id);
+});
+const groups = GROUP_ORDER
+  .map((key) => ({ key, label: GROUP_LABELS[key] ?? key, items: sorted.filter((e) => groupKey(e.id) === key) }))
+  .filter((g) => g.items.length > 0);
+
+const currentGroup = groupKey(entry.id);
+const siblings = sorted.filter((e) => groupKey(e.id) === currentGroup);
+const globalIndex = sorted.findIndex((e) => e.id === entry.id);
+const prev = globalIndex > 0 ? sorted[globalIndex - 1] : null;
+const next = globalIndex >= 0 && globalIndex < sorted.length - 1 ? sorted[globalIndex + 1] : null;
+const groupLabel = GROUP_LABELS[currentGroup] ?? currentGroup;
+const guideGroup = currentGroup === 'stacks-expo' ? 'stacks' : currentGroup;
+const sourceUrl = entry.data.sourcePath
+  ? `https://github.com/theawesomenayak/mobile-engineering-standards/blob/main/${entry.data.sourcePath}`
+  : null;
+
+// Suppress the visible description when it duplicates the first body paragraph
+// (sync-docs derives descriptions from that paragraph).
+function firstParagraph(raw: string): string {
+  const lines = raw.split('\n');
+  const para: string[] = [];
+  let seen = false;
+  for (const line of lines) {
+    const t = line.trim();
+    if (!seen && t.startsWith('#')) continue;
+    if (!t) { if (seen) break; else continue; }
+    if (t.startsWith('```') || t.startsWith('|') || t.startsWith('<')) break;
+    seen = true;
+    para.push(t.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[`*_>#]/g, ''));
+  }
+  return para.join(' ').replace(/\s+/g, ' ').trim();
+}
+const rawBody = (entry as unknown as { body?: string }).body ?? '';
+const firstPara = firstParagraph(rawBody);
+const normalizedDesc = entry.data.description.replace(/…$/, '').trim();
+const showDescription = !normalizedDesc || !firstPara.startsWith(normalizedDesc.slice(0, 60));
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: entry.data.title,
+  description: entry.data.description,
+  inLanguage: 'en',
+  isPartOf: { '@type': 'WebSite', name: 'Mobile Engineering Standards', url: `${siteRoot}${base}/` },
+  ...(sourceUrl ? { sameAs: sourceUrl } : {}),
+};
+---
+
+<BaseLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  type="article"
+  structuredData={structuredData}
+>
+  <div class="docs-shell">
+    <article class="docs-article">
+      <details class="mobile-menu">
+        <summary>Browse standards</summary>
+        <nav aria-label="Mobile documentation">
+          {Object.entries(GUIDE_GROUPS).map(([key, meta]) => (
+            <a href={u(`guides/${key}/`)} class={key === guideGroup ? 'active' : undefined} aria-current={key === guideGroup ? 'page' : undefined}>{meta.title}</a>
+          ))}
+          <p class="mm-label">In this section</p>
+          {siblings.map((item) => (
+            <a href={u(`docs/${item.id}/`)} class={item.id === entry.id ? 'active' : undefined} aria-current={item.id === entry.id ? 'page' : undefined}>{item.data.title}</a>
+          ))}
+        </nav>
+      </details>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <li><a href={u('')}>Home</a></li>
+          <li><a href={u(`guides/${guideGroup}/`)}>{GROUP_LABELS[guideGroup] ?? groupLabel}</a></li>
+          <li aria-current="page">{entry.data.title}</li>
+        </ol>
+      </nav>
+      <h1 class="doc-title" id="article-title" tabindex="-1">{entry.data.title}</h1>
+      {showDescription && entry.data.description && <p class="doc-description">{entry.data.description}</p>}
+      <div class="prose">
+        <Content />
+      </div>
+      <nav class="doc-nav" aria-label="Adjacent pages">
+        {prev ? (
+          <a href={u(`docs/${prev.id}/`)}>
+            <span class="dir">Previous in {GROUP_LABELS[groupKey(prev.id)] ?? prev.id}</span>
+            {prev.data.title}
+          </a>
+        ) : null}
+        {next && (
+          <a href={u(`docs/${next.id}/`)}>
+            <span class="dir">Next in {GROUP_LABELS[groupKey(next.id)] ?? next.id}</span>
+            {next.data.title}
+          </a>
+        )}
+      </nav>
+      {sourceUrl && (
+        <p class="doc-source">
+          Source: <a href={sourceUrl} rel="noopener">{entry.data.sourcePath}</a> on GitHub
+        </p>
+      )}
+      <p><a class="back-to-top" href="#main">Back to top</a></p>
+    </article>
+    <aside class="docs-sidebar" aria-label="Documentation">
+      <a class="mobile-article-link" href="#article-title">Skip to article</a>
+      <nav>
+        {groups.map((g) => (
+          <details open={g.key === currentGroup}>
+            <summary>{g.label}</summary>
+            {g.items.map((item) => (
+              <a
+                href={u(`docs/${item.id}/`)}
+                class={item.id === entry.id ? 'active' : undefined}
+                aria-current={item.id === entry.id ? 'page' : undefined}
+              >
+                {item.data.title}
+              </a>
+            ))}
+          </details>
+        ))}
+      </nav>
+    </aside>
+  </div>
+  <script is:inline>
+    // Desktop only: scroll the active sidebar link into view inside the
+    // sidebar container without moving the page (mobile shows article first).
+    if (window.matchMedia('(min-width: 921px)').matches) {
+      const sidebar = document.querySelector('.docs-sidebar');
+      const active = document.querySelector('.docs-sidebar a.active');
+      if (sidebar && active) {
+        sidebar.scrollTop = Math.max(0, active.offsetTop - sidebar.clientHeight / 2);
+      }
+    }
+  </script>
+</BaseLayout>

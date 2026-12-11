@@ -1,0 +1,189 @@
+---
+import '../styles/global.css';
+import { GUIDE_GROUPS } from '../lib/groups';
+
+interface Props {
+  title: string;
+  description?: string;
+  type?: 'website' | 'article';
+  structuredData?: Record<string, unknown>;
+}
+
+const {
+  title,
+  description = 'Measurable production standards for mobile apps on Android and iOS: universal budgets, platform rules, five stack tracks, enforceable tooling, and a verified Expo starter.',
+  type = 'website',
+  structuredData,
+} = Astro.props;
+
+const base = (import.meta.env.BASE_URL || '').replace(/\/$/, '');
+const u = (p: string) => `${base}/${p.replace(/^\//, '')}`;
+const canonical = Astro.url.href;
+const siteRoot = String(Astro.site).replace(/\/$/, '');
+const ogImage = `${siteRoot}${u('og-image.png')}`;
+const fullTitle = title === 'Mobile Engineering Standards'
+  ? title
+  : `${title} | Mobile Engineering Standards`;
+
+const websiteLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Mobile Engineering Standards',
+  url: `${siteRoot}${base}/`,
+  description,
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: `${siteRoot}${u('search/')}?q={query}`,
+    'query-input': 'required name=query',
+  },
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content="theawesomenayak" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={u('favicon.svg')} />
+    <link rel="icon" type="image/png" sizes="192x192" href={u('icons/icon-192.png')} />
+    <link rel="apple-touch-icon" sizes="192x192" href={u('icons/icon-192.png')} />
+    <link rel="manifest" href={u('manifest.webmanifest')} />
+    <meta name="theme-color" content="#0f172a" />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content="Mobile Engineering Standards" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta property="og:image:alt" content="Mobile Engineering Standards. Small. Fast. Shipped." />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content="Mobile Engineering Standards. Small. Fast. Shipped." />
+
+    <script type="application/ld+json" set:html={JSON.stringify(websiteLd)} />
+    {structuredData && <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />}
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href={Astro.url.pathname.includes("/docs/") ? "#article-title" : "#main"}>Skip to content</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href={u('')}>
+          <img src={u('favicon.svg')} alt="" width="32" height="32" />
+          <span>Mobile Engineering Standards</span>
+        </a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href={u('quickstart/')} aria-current={Astro.url.pathname.includes('/quickstart') ? 'page' : undefined}>Quick start</a>
+          <a href={u('guides/core/')} aria-current={Astro.url.pathname.includes('/guides/core') || Astro.url.pathname.includes('/docs/core') ? 'page' : undefined}>Core standards</a>
+          <a href={u('guides/platforms/')} aria-current={Astro.url.pathname.includes('/guides/platforms') || Astro.url.pathname.includes('/docs/platforms') ? 'page' : undefined}>Platforms</a>
+          <a href={u('guides/stacks/')} aria-current={Astro.url.pathname.includes('/guides/stacks') || Astro.url.pathname.includes('/docs/stacks') ? 'page' : undefined}>Stacks</a>
+          <a href={u('guides/tooling/')} aria-current={Astro.url.pathname.includes('/guides/tooling') || Astro.url.pathname.includes('/docs/tooling') ? 'page' : undefined}>Tooling</a>
+          <a href={u('guides/release/')} aria-current={Astro.url.pathname.includes('/guides/release') || Astro.url.pathname.includes('/docs/release') ? 'page' : undefined}>Release</a>
+          <a href={u('search/')} aria-current={Astro.url.pathname.includes('/search') ? 'page' : undefined}>Search <kbd class="kbd-hint">Ctrl+K</kbd></a>
+          <a class="nav-github" href="https://github.com/theawesomenayak/mobile-engineering-standards" rel="noopener">GitHub</a>
+        </nav>
+        <a class="header-github" href="https://github.com/theawesomenayak/mobile-engineering-standards" rel="noopener">GitHub</a>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <img src={u('favicon.svg')} alt="" width="40" height="40" />
+          <p><strong>Small. Fast. Shipped.</strong><br />Measurable production standards for Android and iOS apps.</p>
+        </div>
+        <nav aria-label="Standards">
+          <p class="footer-heading">Standards</p>
+          {Object.entries(GUIDE_GROUPS).map(([key, meta]) => (
+            <a href={u(`guides/${key}/`)}>{meta.title}</a>
+          ))}
+        </nav>
+        <nav aria-label="Project">
+          <p class="footer-heading">Project</p>
+          <a href="https://github.com/theawesomenayak/mobile-engineering-standards" rel="noopener">GitHub repository</a>
+          <a href="https://github.com/theawesomenayak/mobile-engineering-standards/blob/main/CONTRIBUTING.md" rel="noopener">Contributing</a>
+          <a href="https://github.com/theawesomenayak/mobile-engineering-standards/blob/main/SECURITY.md" rel="noopener">Security</a>
+          <a href="https://github.com/theawesomenayak/mobile-engineering-standards/blob/main/LICENSE" rel="noopener">MIT License</a>
+        </nav>
+        <p class="footer-note">
+          An independent engineering baseline written by practitioners.
+          Store policies change yearly; always confirm current rules in
+          Play Console and App Store Connect before release.
+        </p>
+      </div>
+    </footer>
+    <script is:inline define:vars={{ searchUrl: u('search/') }}>
+      // "/" opens search site-wide when not typing in a field.
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+        const tag = (e.target && e.target.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable)) return;
+        e.preventDefault();
+        const input = document.getElementById('search-input');
+        if (input) { input.focus(); }
+        else { location.href = searchUrl; }
+      });
+      // Ctrl/Cmd+K opens search from anywhere.
+      document.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          const input = document.getElementById('search-input');
+          if (input) { input.focus(); input.select(); }
+          else { location.href = searchUrl; }
+        }
+      });
+      // Copy buttons on code blocks, with a polite live-region confirmation.
+      const copyStatus = document.createElement('p');
+      copyStatus.setAttribute('aria-live', 'polite');
+      copyStatus.style.cssText = 'position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden';
+      document.body.appendChild(copyStatus);
+      document.querySelectorAll('pre').forEach((pre) => {
+        if (pre.querySelector('.copy-btn')) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'copy-btn';
+        btn.textContent = 'Copy';
+        btn.setAttribute('aria-label', 'Copy code to clipboard');
+        btn.addEventListener('click', async () => {
+          const clone = pre.cloneNode(true);
+          clone.querySelectorAll('.copy-btn').forEach((b) => b.remove());
+          try {
+            await navigator.clipboard.writeText(clone.innerText.trim());
+            btn.textContent = 'Copied';
+            copyStatus.textContent = 'Code copied to clipboard.';
+          } catch {
+            btn.textContent = 'Copy failed';
+            copyStatus.textContent = 'Copy failed. Select the code and copy it manually.';
+          }
+          setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
+        });
+        pre.appendChild(btn);
+      });
+      // Keyboard-scrollable table regions with header scopes.
+      document.querySelectorAll('.prose table').forEach((table) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'table-scroll';
+        wrap.tabIndex = 0;
+        wrap.setAttribute('role', 'region');
+        wrap.setAttribute('aria-label', 'Scrollable table');
+        table.querySelectorAll('th').forEach((th) => th.setAttribute('scope', 'col'));
+        table.parentNode.insertBefore(wrap, table);
+        wrap.appendChild(table);
+      });
+    </script>
+  </body>
+</html>

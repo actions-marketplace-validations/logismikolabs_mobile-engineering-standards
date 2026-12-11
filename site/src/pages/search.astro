@@ -1,0 +1,244 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { STACK_STATUS } from '../lib/groups';
+
+const base = (import.meta.env.BASE_URL || '').replace(/\/$/, '');
+const u = (p: string) => `${base}/${p.replace(/^\//, '')}`;
+
+const entries = await getCollection('docs');
+function plainBody(raw: string): string {
+  return raw
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/[\w./-]+\.md/g, 'the linked standard')
+    .replace(/[#>*`_~-]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 12000);
+}
+const index = entries.map((e) => ({
+  title: e.data.title,
+  description: e.data.description,
+  slug: e.id,
+  group: e.id.split('/')[0],
+  status: STACK_STATUS[e.id] ?? null,
+  body: plainBody((e as unknown as { body?: string }).body ?? ''),
+}));
+---
+
+<BaseLayout
+  title="Search"
+  description="Search the Mobile Engineering Standards documentation: budgets, platform rules, stack tracks, tooling, and release gates."
+>
+  <div class="wrap page-pad">
+    <h1 class="page-title">Search the standards</h1>
+    <p class="page-intro page-intro-narrow">
+      Every core, platform, stack, tooling, and release page, including body
+      text. Press <strong>Ctrl+K</strong> anywhere to jump here, or press&nbsp;<strong>/</strong>&nbsp;while on this page.
+    </p>
+    <div class="search-box">
+      <label class="search-label" for="search-input">Search the standards</label>
+      <div class="search-row">
+        <input
+          id="search-input"
+          class="search-input"
+          type="search"
+          name="q"
+          placeholder="Try “size baseline”, “privacy manifest”, or “EAS Update”…"
+          autocomplete="off"
+        />
+        <button id="search-clear" class="search-clear" type="button" hidden>Clear</button>
+      </div>
+      <p id="search-status" class="search-status" role="status" aria-live="polite"></p>
+      <p id="pill-gloss" class="pill-gloss-note" hidden>
+        Pills mark stack maturity: <strong>Piloted</strong> means budgets were verified on a shipped
+        project; <strong>Draft</strong> means targets awaiting a first pilot.
+      </p>
+      <div id="search-results" class="search-results"></div>
+    </div>
+  </div>
+  <script type="application/json" id="search-index" set:html={JSON.stringify(index)} />
+  <script is:inline define:vars={{ base }}>
+    const input = document.getElementById('search-input');
+    const results = document.getElementById('search-results');
+    const status = document.getElementById('search-status');
+    const clearBtn = document.getElementById('search-clear');
+    const data = JSON.parse(document.getElementById('search-index').textContent);
+    const link = (slug) => base.replace(/\/$/, '') + '/docs/' + slug + '/';
+    const POPULAR = [
+      'core/performance-principles',
+      'stacks/expo-react-native',
+      'platforms/ios',
+      'tooling/ci-gates',
+      'core/asset-management',
+      'stacks/expo/expo-updates',
+    ];
+
+    function snippetEl(item, terms) {
+      if (!terms || !terms.length) return null;
+      const body = item.body || '';
+      const lower = body.toLowerCase();
+      let bestStart = -1; let bestCount = 0;
+      for (const term of terms) {
+        let from = 0; let idx = lower.indexOf(term, from);
+        while (idx >= 0) {
+          const windowText = lower.slice(Math.max(0, idx - 60), idx + 140);
+          const count = terms.filter((x) => windowText.includes(x)).length;
+          if (count > bestCount) { bestCount = count; bestStart = Math.max(0, idx - 60); }
+          from = idx + term.length;
+          idx = lower.indexOf(term, from);
+        }
+      }
+      if (bestStart < 0) return null;
+      const excerpt = body.slice(bestStart, bestStart + 210);
+      const p = document.createElement('p');
+      p.className = 'search-snippet';
+      if (bestStart > 0) p.appendChild(document.createTextNode('…'));
+      const lowerExcerpt = excerpt.toLowerCase();
+      const spans = [];
+      for (const term of terms) {
+        let from = 0; let i = lowerExcerpt.indexOf(term, from);
+        while (i >= 0) { spans.push([i, i + term.length]); from = i + term.length; i = lowerExcerpt.indexOf(term, from); }
+      }
+      spans.sort((a, b) => a[0] - b[0]);
+      let pos = 0;
+      for (const [s0, s1] of spans) {
+        if (s0 < pos) continue;
+        if (s0 > pos) p.appendChild(document.createTextNode(excerpt.slice(pos, s0)));
+        const mark = document.createElement('mark');
+        mark.textContent = excerpt.slice(s0, s1);
+        p.appendChild(mark);
+        pos = s1;
+      }
+      if (pos < excerpt.length) p.appendChild(document.createTextNode(excerpt.slice(pos)));
+      if (bestStart + excerpt.length < body.length) p.appendChild(document.createTextNode('…'));
+      return p;
+    }
+
+    function card(item, terms) {
+      const a = document.createElement('a');
+      a.className = 'search-result';
+      a.href = link(item.slug);
+      const path = document.createElement('span');
+      path.className = 'path';
+      path.textContent = item.group;
+      const h = document.createElement('h3');
+      h.textContent = item.title;
+      if (item.status) {
+        const pill = document.createElement('span');
+        pill.className = 'status ' + (item.status === 'Piloted' ? 'status-piloted' : 'status-draft');
+        pill.style.marginLeft = '10px';
+        pill.textContent = item.status;
+        h.appendChild(pill);
+      }
+      const p = document.createElement('p');
+      p.textContent = item.description;
+      a.append(path, h, p);
+      const snip = snippetEl(item, terms);
+      if (snip) a.appendChild(snip);
+      return a;
+    }
+
+    const pillGloss = document.getElementById('pill-gloss');
+    function renderPopular() {
+      results.replaceChildren();
+      const heading = document.createElement('h2');
+      heading.style.fontSize = '1.15rem';
+      heading.textContent = 'Popular pages';
+      results.appendChild(heading);
+      for (const slug of POPULAR) {
+        const item = data.find((d) => d.slug === slug);
+        if (item) results.appendChild(card(item));
+      }
+      status.textContent = 'Popular pages. Start typing to search body text too.';
+      if (pillGloss) pillGloss.hidden = !POPULAR.some((slug) => (data.find((d) => d.slug === slug) || {}).status);
+    }
+
+    function score(item, terms) {
+      const title = item.title.toLowerCase();
+      const desc = item.description.toLowerCase();
+      let s = 0;
+      let matched = 0;
+      for (const t of terms) {
+        let hit = false;
+        if (title.includes(t)) { s += 5; hit = true; }
+        if (item.slug.toLowerCase().includes(t)) { s += 2; hit = true; }
+        if (desc.includes(t)) { s += 3; hit = true; }
+        if (item.body.toLowerCase().includes(t)) { s += 1; hit = true; }
+        if (hit) matched++;
+      }
+      return { s, matched };
+    }
+
+    function render(query) {
+      clearBtn.hidden = !query;
+      const q = query.trim().toLowerCase();
+      if (!q) { renderPopular(); return; }
+      const terms = q.split(/\s+/);
+      const scored = data
+        .map((d) => ({ d, ...score(d, terms) }))
+        .filter((r) => r.s > 0);
+      const exact = scored.filter((r) => r.matched === terms.length);
+      const useExact = exact.length > 0;
+      const hits = (useExact ? exact : scored)
+        .sort((a, b) => b.s - a.s || a.d.title.localeCompare(b.d.title))
+        .slice(0, 24);
+      results.replaceChildren();
+      const rh = document.createElement('h2');
+      rh.className = 'results-heading';
+      rh.textContent = 'Results';
+      results.appendChild(rh);
+      for (const { d } of hits) results.appendChild(card(d, terms));
+      if (!hits.length) {
+        const p = document.createElement('p');
+        p.style.color = 'var(--slate)';
+        p.textContent = 'No pages match your search. Try fewer words, or one distinctive term such as the budget value or a platform name.';
+        results.appendChild(p);
+      }
+      if (pillGloss) pillGloss.hidden = !hits.some((x) => x.d.status);
+      const shown = hits.length;
+      const total = useExact ? exact.length : scored.length;
+      status.textContent =
+        (shown === total
+          ? `${shown} result${shown === 1 ? '' : 's'} for “${query.trim()}”.`
+          : `Showing ${shown} most relevant of ${total} matches for “${query.trim()}”.`) +
+        (useExact ? '' : ' Showing closest matches.');
+    }
+
+    const params = new URLSearchParams(location.search);
+    const initial = params.get('q') || '';
+    if (initial) { input.value = initial; render(initial); } else { renderPopular(); }
+
+    input.addEventListener('input', () => {
+      render(input.value);
+      const url = new URL(location.href);
+      if (input.value) url.searchParams.set('q', input.value);
+      else url.searchParams.delete('q');
+      history.replaceState(null, '', url);
+    });
+    clearBtn.addEventListener('click', () => {
+      input.value = '';
+      render('');
+      input.focus();
+      const url = new URL(location.href);
+      url.searchParams.delete('q');
+      history.replaceState(null, '', url);
+    });
+    results.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      const cards = [...results.querySelectorAll('.search-result')];
+      const idx = cards.indexOf(document.activeElement);
+      if (idx < 0) return;
+      e.preventDefault();
+      const nextCard = e.key === 'ArrowDown' ? cards[idx + 1] : cards[idx - 1];
+      if (nextCard) nextCard.focus();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement !== input && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        const tag = (e.target && e.target.tagName) || '';
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA') { e.preventDefault(); input.focus(); }
+      }
+    });
+  </script>
+</BaseLayout>

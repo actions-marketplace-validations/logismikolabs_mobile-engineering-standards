@@ -1,0 +1,16 @@
+{
+  "name": "Mobile Engineering Standards",
+  "short_name": "Mobile Standards",
+  "description": "Measurable production standards for Android and iOS apps: budgets, platform rules, five stack tracks, and enforceable tooling.",
+  "lang": "en",
+  "start_url": "/mobile-engineering-standards/",
+  "scope": "/mobile-engineering-standards/",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#0f172a",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

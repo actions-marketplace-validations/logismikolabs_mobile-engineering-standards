@@ -8,7 +8,7 @@ concise, measurable, deterministic, and copy-paste ready.
 
 - **Every claim must be checkable.** If a change asserts a performance or
   size rule, it should be verifiable from a release build or a device.
-  Targets are labelled as targets.
+  Targets are labeled as targets.
 - **Keep `AGENTS.md` condensed.** It gets copied into other projects and
   read by agents; detail belongs in the linked topic docs.
 - **Templates must work as copied.** Renaming/copying instructions in

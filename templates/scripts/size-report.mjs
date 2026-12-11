@@ -53,8 +53,36 @@ Artifact types (inferred from extension unless --artifact-type is given):
                         javascript-bundle  (platform: cross-platform)
   .zip                  asset-bundle       (platform: cross-platform)
 
-Exit codes: 0 ok | 1 gate failure | 2 usage/validation error | 3 IO/corrupt baseline.
-See the file header for the full option list.`;
+Modes:
+  (none)       Report sizes; compare against the matching baseline if one exists.
+  --baseline   Record or update the baseline for this artifact key (explicit, auditable).
+  --check      Compare against the baseline; fail when growth exceeds --threshold.
+               Without a matching baseline this is a failure.
+
+Options:
+  --json                     Machine-readable JSON to stdout.
+  --strict                   Missing baseline is a failure even without --check.
+  --threshold <percent>      Growth percent that fails --check. Default 10.
+  --baseline-file <path>     Baseline file. Default: size-baseline.json
+  --app-id <id>              Application identifier for the baseline key. Default: "default"
+                             (or $SIZE_APP_ID).
+  --platform <p>             android | ios | cross-platform. Inferred when omitted;
+                             a mismatch with the artifact type is a validation error.
+  --artifact-type <t>        android-aab | android-apk | ios-ipa |
+                             javascript-bundle | asset-bundle.
+  --version <v>              App version recorded in the baseline entry.
+  --build-number <n>         Build number recorded in the baseline entry.
+  --commit <sha>             Git commit SHA recorded in the entry (default: $GITHUB_SHA).
+  --profile <name>           Build profile recorded in the entry (for example "production").
+  --store-size-bytes <n>     Externally measured store delivery size in bytes.
+  --installed-size-bytes <n> Externally measured installed size in bytes.
+  --max-artifact-bytes <n>   Hard budget for the raw artifact size; exceeding fails --check.
+  --max-store-bytes <n>      Hard budget for the store delivery size; exceeding fails --check.
+  --help                     Show this help.
+
+Baselines are independent per (appId, platform, artifactType) in one structured
+file. Raw artifact size is never presented as store delivery size.
+Exit codes: 0 ok | 1 gate failure | 2 usage/validation error | 3 IO/corrupt baseline.`;
 
 const TYPE_PLATFORM = {
   'android-aab': 'android',

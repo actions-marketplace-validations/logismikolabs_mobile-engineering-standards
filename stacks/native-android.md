@@ -1,8 +1,13 @@
 # Stack: Native Android (Kotlin / Jetpack Compose)
 
-Status: **draft**. Targets below are to be verified on first adoption;
-label them as such in the adopting project. Platform rules:
-`platforms/android.md`. Universal budgets: `core/performance-principles.md`.
+Status: **draft**.
+
+Targets below are to be verified on first adoption; label them as such
+in the adopting project.
+
+Platform rules: `platforms/android.md`.
+
+Universal budgets: `core/performance-principles.md`.
 
 ## Project setup
 

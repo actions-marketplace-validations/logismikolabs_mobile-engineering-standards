@@ -80,8 +80,9 @@ with no manifest entry does not ship.
 
 ## Validation
 
-CI runs the factory validator on the project manifest: formats allowed,
-dimensions as declared, sizes under recorded maxima, SVG content safe
-(no scripts, handlers, or external references), referenced files present,
-no duplicate content, and (where scannable) no unregistered asset files
-in asset folders. Details and commands: `tooling/asset-pipeline.md`.
+CI runs the factory validator on the project manifest. It checks formats
+allowed, dimensions as declared, and sizes under recorded maxima. It also
+verifies SVG content safety (no scripts, handlers, or external
+references), confirms referenced files are present, rejects duplicate
+content, and where scannable flags unregistered asset files in asset
+folders. Details and commands: `tooling/asset-pipeline.md`.

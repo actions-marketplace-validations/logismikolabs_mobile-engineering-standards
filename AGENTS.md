@@ -121,7 +121,7 @@ impact, pick the simplest sufficient solution, record the decision.
 ## Before declaring any feature complete
 
 Run the stack check command (typecheck or analyze, lint, tests, doctor
-where one exists); verify behaviour on a reference device, error and
+where one exists); verify behavior on a reference device, error and
 loading states, and accessibility; check size and performance
 implications. Report: dependencies added or removed, native modules,
 expected and actual size impact, tests run, security notes, outstanding

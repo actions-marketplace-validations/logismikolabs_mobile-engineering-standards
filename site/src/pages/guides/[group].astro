@@ -1,0 +1,104 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { GUIDE_GROUPS, STACK_DESCRIPTORS, STACK_STATUS, docOrderIndex } from '../../lib/groups';
+
+const base = (import.meta.env.BASE_URL || '').replace(/\/$/, '');
+const u = (p: string) => `${base}/${p.replace(/^\//, '')}`;
+
+export async function getStaticPaths() {
+  return Object.keys(GUIDE_GROUPS).map((group) => ({ params: { group }, props: { group } }));
+}
+
+const { group } = Astro.props;
+const meta = GUIDE_GROUPS[group];
+const all = await getCollection('docs');
+
+const EXPO_DESCRIPTORS: Record<string, string> = {
+  'stacks/expo/architecture': 'Project layout: generated native code, config plugins, New Architecture, and module boundaries.',
+  'stacks/expo/app-size': 'Bundle and native footprint: where megabytes hide and how release builds keep them out.',
+  'stacks/expo/performance': 'Startup anatomy, thread discipline, and the low-end measurement protocol.',
+  'stacks/expo/asset-management': 'Where assets live, which formats fit each job, and how loading stays progressive.',
+  'stacks/expo/animations-and-games': 'Native-driven animation, when Skia earns its size, and game-loop discipline.',
+  'stacks/expo/offline-and-storage': 'Storage choices per data type, SQLite migrations, and offline write queues.',
+  'stacks/expo/upgrades-and-migrations': 'The safe SDK upgrade sequence, from release notes to device regression tests.',
+  'stacks/expo/expo-updates': 'Over-the-air JavaScript updates: runtime versions, channels, rollback, and safeguards.',
+};
+
+function cleanDescription(raw: string, id?: string): string {
+  if (id && STACK_DESCRIPTORS[id]) return STACK_DESCRIPTORS[id];
+  if (id && EXPO_DESCRIPTORS[id]) return EXPO_DESCRIPTORS[id];
+  let s = raw.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+  s = s.replace(/`[^`]*\.md`/g, 'the linked standard');
+  s = s.replace(/[\w./-]+\.md\b/g, 'the linked standard');
+  s = s.replace(/^Status:\s*\*\*(piloted|draft)\*\*\.\s*/i, '');
+  s = s.replace(/^\s*-\s+/, '');
+  s = s.replace(/\s+/g, ' ').trim();
+  if (s.length <= 180) return s;
+  const cut = s.slice(0, 180);
+  return `${cut.slice(0, cut.lastIndexOf(' ')).trimEnd()}…`;
+}
+
+const TRACK_ORDER = [
+  'stacks/expo-react-native',
+  'stacks/capacitor',
+  'stacks/native-android',
+  'stacks/native-ios',
+  'stacks/flutter',
+];
+
+let sections: { heading: string | null; items: typeof all }[];
+if (group === 'stacks') {
+  const byId = new Map(all.map((e) => [e.id, e]));
+  const tracks = TRACK_ORDER.map((id) => byId.get(id)).filter(Boolean) as typeof all;
+  const deep = all
+    .filter((e) => e.id.startsWith('stacks/expo/'))
+    .sort((a, b) => (docOrderIndex(a.id) - docOrderIndex(b.id)) || a.data.title.localeCompare(b.data.title));
+  sections = [
+    { heading: 'Framework tracks', items: tracks },
+    { heading: 'Expo deep guides', items: deep },
+  ];
+} else {
+  const items = all
+    .filter((e) => e.id.split('/')[0] === group)
+    .sort((a, b) => (docOrderIndex(a.id) - docOrderIndex(b.id)) || a.id.localeCompare(b.id));
+  sections = [{ heading: null, items }];
+}
+---
+
+<BaseLayout title={meta.title} description={meta.description} type="website">
+  <div class="wrap page-pad-sm">
+    <h1 class="page-title">{meta.title}</h1>
+    <p class="page-intro">{meta.description}</p>
+    {group === 'stacks' && (
+      <p class="page-intro-spaced">
+        <strong>Piloted</strong> means budgets were verified on a shipped project.
+        <strong> Draft</strong> means targets are written and waiting for a first pilot to confirm them.
+      </p>
+    )}
+    {sections.map((section) => (
+      <>
+        {section.heading && <h2 class="section-heading">{section.heading}</h2>}
+        <div class="guide-list">
+          {section.items.map((item) => {
+            const status = STACK_STATUS[item.id];
+            const ItemHeading = section.heading ? 'h3' : 'h2';
+            return (
+              <a class="guide-item" href={u(`docs/${item.id}/`)}>
+                <ItemHeading>
+                  {item.data.title}
+                  {status && (
+                    <span class={status === 'Piloted' ? 'status status-piloted' : 'status status-draft'} class="status-inline">
+                      {status}
+                    </span>
+                  )}
+                </ItemHeading>
+                <p>{cleanDescription(item.data.description || item.id, item.id)}</p>
+              </a>
+            );
+          })}
+        </div>
+      </>
+    ))}
+  </div>
+</BaseLayout>

@@ -11,13 +11,13 @@
   OS versions where feasible. Simulators and emulators supplement, never
   replace, device testing.
 - Scenario checklist before production releases:
-  - Offline behaviour and poor-network behaviour (slow, flaky, captive)
+  - Offline behavior and poor-network behavior (slow, flaky, captive)
   - App backgrounding, resumption, process termination and recovery
   - Permission denial for every requested permission
   - Deep links and universal links, system back or swipe navigation,
     edge-to-edge layout, keyboard insets, orientation and font-scale changes
   - Upgrade from the previous production version; DB migration correctness
-  - Low-memory behaviour under pressure (see `performance-principles.md`)
+  - Low-memory behavior under pressure (see `performance-principles.md`)
   - Permission purpose strings and denial copy read correctly in context
 - Monitor after release: store quality dashboards (Play Console Android
   vitals: crashes, ANRs, cold start, excessive battery use; App Store

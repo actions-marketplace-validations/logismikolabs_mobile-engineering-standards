@@ -61,9 +61,10 @@ Keep pull requests cheap and production builds deliberate:
   (`permissions: contents: read`).
 - **Production artifact validation**
   (`templates/expo/production-artifact.yml`): runs on release branches,
-  tags, or manual dispatch under a protected GitHub environment. Builds
-  the production AAB (and the IPA on a macOS runner when iOS is in scope
-  and signing is configured), runs the size gate with JSON output,
+  tags, or manual dispatch under a protected GitHub environment. It
+  builds the production AAB (and the IPA on a macOS runner when iOS is in
+  scope and signing is configured). It then runs the size gate with JSON
+  output,
   uploads reports as workflow artifacts, and fails the job when budgets
   are exceeded. Signing secrets live in the environment, never in
   pull-request workflows.

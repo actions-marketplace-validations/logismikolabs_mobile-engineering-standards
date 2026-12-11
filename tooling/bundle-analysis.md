@@ -34,7 +34,7 @@ problem. One method per artifact type:
 ## Baseline tracking
 
 `templates/scripts/size-report.mjs` (`.aab`, `.apk`, `.ipa`, JavaScript
-bundle, or asset bundle) is the gate, not just a report:
+bundle, or asset bundle) is the gate. It fails the build on growth:
 
 ```bash
 # Record a baseline explicitly (known-good release artifact), keyed by

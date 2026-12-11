@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="Mobile Engineering Standards logo">
+  <title>Mobile Engineering Standards</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0F172A"/>
+      <stop offset="1" stop-color="#0D9488"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="224" height="224" rx="52" fill="url(#bg)"/>
+  <rect x="8" y="8" width="224" height="100" rx="52" fill="#FFFFFF" opacity="0.06"/>
+  <!-- M formed by ascending bars: standards + speed -->
+  <path d="M48 168 L48 88 L84 128 L120 72 L156 128 L192 88 L192 168" fill="none" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="192" cy="62" r="13" fill="#FBBF24"/>
+  <path d="M120 72 L156 128 L120 118 Z" fill="#FBBF24" opacity="0.9"/>
+</svg>

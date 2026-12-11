@@ -1,10 +1,12 @@
 # Stack: Capacitor
 
-Status: **draft**. Budgets below are targets to verify on first adoption
-on a real project; treat every number as unmeasured until a baseline
-release confirms it. Platform rules: `platforms/android.md`,
-`platforms/ios.md`, which apply unchanged because Capacitor ships native
-Android and iOS shells.
+Status: **draft**.
+
+Budgets below are targets to verify on first adoption on a real project;
+treat every number as unmeasured until a baseline release confirms it.
+
+Platform rules: `platforms/android.md`, `platforms/ios.md`, which apply
+unchanged because Capacitor ships native Android and iOS shells.
 
 ## Mental model
 
@@ -19,8 +21,8 @@ shell. The size and performance budget is therefore two budgets:
    (`core/dependency-policy.md`).
 
 Both count toward the delivered size budgets in
-`core/performance-principles.md`. Measure the final AAB and IPA, not just
-the web folder.
+`core/performance-principles.md`. Measure the final AAB and IPA. The web
+folder alone understates what ships.
 
 ## Size
 

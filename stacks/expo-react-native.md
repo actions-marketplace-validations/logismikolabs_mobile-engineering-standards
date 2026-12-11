@@ -1,9 +1,13 @@
 # Stack: Expo / React Native
 
-Status: **piloted**. This is the original track the standards were
-measured against (production AAB baselines, Galaxy A15 testing).
-Platform rules: `platforms/android.md`, `platforms/ios.md`. Universal
-budgets: `core/performance-principles.md`.
+Status: **piloted**.
+
+This is the original track the standards were measured against
+(production AAB baselines, Galaxy A15 testing).
+
+Platform rules: `platforms/android.md`, `platforms/ios.md`.
+
+Universal budgets: `core/performance-principles.md`.
 
 ## Detailed Expo standards
 
@@ -32,7 +36,7 @@ This overview stays short on purpose. Implementation depth lives in
 - Latest stable Expo SDK; Expo development builds, never Expo Go, for
   production-oriented development.
 - Prefer Continuous Native Generation (CNG) and config plugins. Configure
-  native behaviour through `app.json` or `app.config.ts` and plugins;
+  native behavior through `app.json` or `app.config.ts` and plugins;
   avoid hand-editing generated `android/` and `ios/` projects, and verify
   the generated build instead.
 - TypeScript strict (`templates/expo/tsconfig.strict.json`): strict,

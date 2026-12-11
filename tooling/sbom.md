@@ -2,7 +2,7 @@
 
 A software bill of materials lists every component that ships in the app,
 with versions and licenses. Generate one per production release and keep
-it with the release artifacts: it is the fastest way to answer "are we
+it with the release artifacts. It is the fastest way to answer "are we
 affected by CVE X" and "which licenses do we ship".
 
 ## Format choice

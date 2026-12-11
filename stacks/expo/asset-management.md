@@ -16,20 +16,12 @@ The universal standard is `../../core/asset-management.md`; tooling is
 
 ## Formats by purpose
 
-- App icon and adaptive icon: source PNG at the sizes the platform files
-  require, generated through the asset factory, never hand-exported
-  per size. Splash media: vector or right-sized raster per the splash
-  plugin configuration.
-- UI icons: SVG components (`react-native-svg` or Expo vector icons where
-  the design system allows), sized by the component, not by the file.
-- Photographic and illustrated rasters: WebP where the image pipeline
-  supports it, generated at the largest display size actually needed
-  (typically 512 to 1024 px), with smaller renditions produced by the
-  bundler or CDN for thumbnails.
-- Animation: Lottie JSON is code; budget it like JavaScript. Compress and
-  review its size in the bundle report.
-- Audio: compressed effects (Opus or AAC in media containers), short
-  loops, decoded on demand and released on screen exit.
+Format choices per category live in the core standard
+([`core/asset-management.md`](../../core/asset-management.md)): optimized SVG for UI
+icons, WebP for raster imagery, compressed audio, subsetted fonts. This
+file covers only Expo specific wiring: where files sit in the project,
+how the bundler and splash configuration consume them, and how they load
+at runtime.
 
 ## Loading discipline
 

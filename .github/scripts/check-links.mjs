@@ -9,6 +9,8 @@ const mdFiles = [];
 (function walk(dir) {
   for (const name of readdirSync(dir)) {
     if (name === '.git' || name === 'node_modules') continue;
+    // Generated Astro content (site sync output) is not committed; skip it.
+    if (join(dir, name) === join(root, 'site', 'src', 'content', 'docs')) continue;
     const p = join(dir, name);
     if (statSync(p).isDirectory()) walk(p);
     else if (extname(name) === '.md') mdFiles.push(p);

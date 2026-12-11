@@ -1,0 +1,180 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { STACK_DESCRIPTORS } from '../lib/groups';
+
+const base = (import.meta.env.BASE_URL || '').replace(/\/$/, '');
+const u = (p: string) => `${base}/${p.replace(/^\//, '')}`;
+
+const budgets = [
+  { value: '15 MB', label: 'Simple app store delivery size ceiling' },
+  { value: '25 MB', label: 'Medium app store delivery size ceiling' },
+  { value: '2.5 s', label: 'Cold start budget on a reference device' },
+  { value: '60 FPS', label: 'Animation target on the heaviest core screen' },
+];
+
+const stacks = [
+  { name: 'Expo / React Native', status: 'Piloted', slug: 'stacks/expo-react-native', blurb: STACK_DESCRIPTORS['stacks/expo-react-native'] },
+  { name: 'Capacitor', status: 'Draft', slug: 'stacks/capacitor', blurb: STACK_DESCRIPTORS['stacks/capacitor'] },
+  { name: 'Native Android', status: 'Draft', slug: 'stacks/native-android', blurb: STACK_DESCRIPTORS['stacks/native-android'] },
+  { name: 'Native iOS', status: 'Draft', slug: 'stacks/native-ios', blurb: STACK_DESCRIPTORS['stacks/native-ios'] },
+  { name: 'Flutter', status: 'Draft', slug: 'stacks/flutter', blurb: STACK_DESCRIPTORS['stacks/flutter'] },
+];
+
+const tools = [
+  { name: 'Size baselines', cmd: 'node scripts/size-report.mjs app.aab --check --strict --json', text: 'Independent baselines for AAB (Android App Bundle), APK, IPA (iOS app archive), JS bundles, and asset bundles, with growth gates and JSON reports for CI.' },
+  { name: 'Dependency policy check', cmd: 'node scripts/check-dependencies.mjs', text: 'Lockfile present, no floating or local-path production specs. Mechanical, fast, honest.' },
+  { name: 'SBOM generator', cmd: 'node scripts/sbom.mjs --lockfile package-lock.json --out sbom.cdx.json', text: 'CycloneDX SBOM (software bill of materials: a machine-readable inventory of everything that ships) with licenses, generated from the committed lockfile.' },
+  { name: 'Asset factory', cmd: 'node tools/asset-factory/scripts/validate-assets.mjs assets-manifest.json', text: 'Dimensions, formats, SVG safety, duplicates, and unused files, plus deterministic procedural generation.' },
+];
+---
+
+<BaseLayout
+  title="Mobile Engineering Standards"
+  description="Measurable production standards for mobile apps on Android and iOS: universal budgets, Play and App Store rules, five stack tracks, enforceable tooling, an asset factory, and a verified Expo starter."
+>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <h1>Mobile apps fail quietly. <span class="accent">Measure them early.</span></h1>
+        <p class="lede">
+          A 40 MB download on a metered data plan. A 6 second cold start on a
+          two-year-old phone. A store rejection in week three because signing or
+          the privacy manifest was left to the last day. These standards turn
+          each failure into a gate with a number attached, for Android and iOS,
+          across five stacks.
+        </p>
+        <div class="cta-row">
+          <a class="button button-primary" href="#budgets">Read the budgets</a>
+          <a class="button button-ghost" href="#stacks">Pick your stack</a>
+        </div>
+      </div>
+      <div class="budget-strip" role="table" aria-label="Headline budgets">
+        <h2>Delivery budgets</h2>
+        <table>
+          <caption>Store-delivered download size ceilings, and the startup and crash gates beside them.</caption>
+          <tr>
+            <td>Simple app delivery<span class="bar-track"><span class="bar-fill" style="width:60%"></span></span></td>
+            <td class="value">15 MB</td>
+          </tr>
+          <tr>
+            <td>Medium app delivery<span class="bar-track"><span class="bar-fill" style="width:100%"></span></span></td>
+            <td class="value">25 MB</td>
+          </tr>
+          <tr>
+            <td>Cold start, reference device<span class="bar-track"><span class="bar-fill amber" style="width:45%"></span></span></td>
+            <td class="value">2.5 s</td>
+          </tr>
+          <tr>
+            <td>Animation, heaviest screen<span class="bar-track"><span class="bar-fill amber" style="width:75%"></span></span></td>
+            <td class="value">60 FPS</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="section" id="budgets" aria-labelledby="budgets-h">
+      <h2 id="budgets-h">Budgets you can check</h2>
+      <p class="sub">
+        One universal table for every platform and stack. Delivery size means
+        what stores show users: Play delivery size from AAB splits, App Store
+        download size after thinning. Full rules in
+        <a href={u('docs/core/performance-principles/')}>core performance principles</a>.
+      </p>
+      <div class="budget-grid">
+        {budgets.map((b) => (
+          <div class="budget-card">
+            <div class="value">{b.value}</div>
+            <div class="label">{b.label}</div>
+          </div>
+        ))}
+      </div>
+      <p class="section-note">
+        Measured on a Galaxy A15 class phone and an iPhone 12, from release
+        builds: delivery size comes from Play Console splits and App Store
+        Connect after thinning, cold start is the median of several cold
+        starts to the first interactive screen. Two gates are zero tolerance
+        on top of the four budgets above: no known critical crashes ship,
+        and no typecheck, analysis, or lint errors pass.
+      </p>
+    </section>
+
+    <section class="section" id="stacks" aria-labelledby="stacks-h">
+      <h2 id="stacks-h">Pick your stack</h2>
+      <p class="sub">
+        Choose by stores, team skills, existing code, and app shape, in that
+        order. Each track states its maturity honestly: piloted means budgets
+        were verified on a shipped project; draft means targets are written
+        and waiting for a first pilot. The
+        <a href="https://github.com/theawesomenayak/mobile-engineering-standards#pick-the-right-stack" rel="noopener">scenario guide on GitHub</a>
+        walks the decision in detail.
+      </p>
+      <div class="card-grid">
+        {stacks.map((s) => (
+          <a class="card" href={u(`docs/${s.slug}/`)}>
+            <span class={s.status === 'Piloted' ? 'status status-piloted' : 'status status-draft'}>{s.status}</span>
+            <h3>{s.name}</h3>
+            <p>{s.blurb}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="tooling-h">
+      <h2 id="tooling-h">Tooling that enforces it</h2>
+      <p class="sub">
+        Standards without checks are opinions. These dependency-free Node
+        scripts run the same on Windows, macOS, and Linux CI, each with tests.
+      </p>
+      <div class="card-grid">
+        {tools.map((t) => (
+          <div class="card">
+            <h3>{t.name}</h3>
+            <p>{t.text}</p>
+            <pre class="code tool-code"><code>{t.cmd}</code></pre>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="section" id="starter" aria-labelledby="starter-h">
+      <h2 id="starter-h">Start from the Expo starter</h2>
+      <p class="sub">
+        A production-shaped Expo app, verified by actually installing it:
+        strict TypeScript, Expo Router, structured logging with secret
+        redaction, centralized networking, SQLite and secure storage
+        examples, shared UI states, tests, EAS profiles, and CI gates.
+        No state library, UI kit, or animation library by default.
+      </p>
+      <pre class="code"><code><span class="c"># In a fresh app created with create-expo-app, overlay the starter:</span>
+cp -R templates/expo-starter/. .
+npx expo install expo-router expo-secure-store expo-sqlite \
+  @react-native-async-storage/async-storage
+npm run check</code></pre>
+      <p>
+        <a class="button button-dark" href={u('docs/stacks/expo-react-native/')}>Read the Expo track</a>
+        <a class="button button-secondary-light" href="https://github.com/theawesomenayak/mobile-engineering-standards/tree/main/templates/expo-starter" rel="noopener">Browse the starter on GitHub</a>
+      </p>
+    </section>
+
+    <section class="section" id="quickstart" aria-labelledby="quickstart-h">
+      <h2 id="quickstart-h">Adopt in an afternoon</h2>
+      <p class="sub">
+        Copy the core ruleset plus your platform and stack files into the
+        project, wire one check command, record the first size baseline in
+        the release pull request.
+      </p>
+      <pre class="code"><code>git clone https://github.com/theawesomenayak/mobile-engineering-standards.git
+cp mobile-engineering-standards/AGENTS.md ./AGENTS.md
+mkdir -p scripts
+cp mobile-engineering-standards/templates/scripts/size-report.mjs ./scripts/
+# substitute your own artifact path (AAB, APK, or IPA)
+node scripts/size-report.mjs artifacts/app.aab --baseline --profile production</code></pre>
+      <div class="cta-row cta-row-spaced">
+        <a class="button button-dark" href={u('docs/core/performance-principles/')}>Read the core standards</a>
+        <a class="button button-secondary-light" href={u('guides/stacks/')}>Compare the stacks</a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

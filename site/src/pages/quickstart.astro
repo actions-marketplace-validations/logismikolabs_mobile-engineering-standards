@@ -1,0 +1,71 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const base = (import.meta.env.BASE_URL || '').replace(/\/$/, '');
+const u = (p: string) => `${base}/${p.replace(/^\//, '')}`;
+---
+
+<BaseLayout
+  title="Quick start"
+  description="Adopt the Mobile Engineering Standards in a project: copy the ruleset, wire the check command, record your first size baseline. About fifteen minutes."
+  type="website"
+>
+  <div class="wrap page-pad wrap-narrow">
+    <h1 class="page-title">Quick start</h1>
+    <p class="page-intro mb-2">
+      Fifteen minutes from clone to a project with enforceable budgets.
+      Every concept below links to its home in the standards; this page
+      only walks the steps.
+    </p>
+
+    <h2 class="step-heading">1. Copy the ruleset</h2>
+    <pre class="code"><code>git clone https://github.com/theawesomenayak/mobile-engineering-standards.git
+cp mobile-engineering-standards/AGENTS.md ./AGENTS.md
+cp mobile-engineering-standards/platforms/ios.md ./docs/ios.md
+cp mobile-engineering-standards/stacks/capacitor.md ./docs/capacitor.md</code></pre>
+    <p>
+      Replace the platform and stack files with yours. The
+      <a href={u('docs/agents/')}>agent ruleset</a> explains the selector:
+      declare platforms, stack, size tier, and reference devices in your
+      project README (the tier and device terms are defined in the
+      <a href={u('docs/core/glossary/')}>glossary</a>).
+    </p>
+
+    <h2 class="step-heading">2. Wire the checks</h2>
+    <pre class="code"><code>mkdir -p scripts
+cp mobile-engineering-standards/templates/scripts/size-report.mjs ./scripts/
+cp mobile-engineering-standards/templates/scripts/check-dependencies.mjs ./scripts/</code></pre>
+    <p>
+      Then add your stack's check command and CI workflow from
+      <a href={u('docs/tooling/ci-gates/')}>CI gates</a> and the
+      <a href={u('docs/templates/')}>templates index</a>. Options for
+      every script are listed in the <a href={u('docs/tooling/reference/')}>tooling reference</a>.
+    </p>
+
+    <h2 class="step-heading">3. Record your first baseline</h2>
+    <pre class="code"><code><span class="c"># substitute your own artifact path (AAB, APK, or IPA)</span>
+node scripts/size-report.mjs artifacts/app.aab --baseline --profile production</code></pre>
+    <p>
+      The baseline records raw artifact size per
+      <a href={u('docs/core/performance-principles/')}>performance principles</a>:
+      independent per artifact type, platform, and app id, ready for
+      <code>--check</code> gates in CI. Store delivery size is measured in
+      the store consoles and recorded later with
+      <code>--store-size-bytes</code>; it is never inferred from the raw file.
+    </p>
+
+    <h2 class="step-heading">4. Verify</h2>
+    <pre class="code"><code>npm run check
+node scripts/size-report.mjs artifacts/app.aab --check --strict</code></pre>
+    <p>
+      Green checks plus a committed <code>size-baseline.json</code> mean the
+      standards are in force. Next steps, in reading order: budgets and
+      measurement in
+      <a href={u('docs/core/performance-principles/')}>core performance principles</a>,
+      your platform's store rules
+      (<a href={u('docs/platforms/android/')}>Android</a> ·
+      <a href={u('docs/platforms/ios/')}>iOS</a>), then your
+      <a href={u('guides/stacks/')}>stack track</a> for framework specifics.
+    </p>
+  </div>
+</BaseLayout>

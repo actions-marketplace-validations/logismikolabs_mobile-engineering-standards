@@ -16,5 +16,5 @@ runtime service or hosted component. The main risks are in the templates
 themselves (`templates/scripts/size-report.mjs`, EAS/Gradle guidance) and
 in any project that adopts them; reports about those are welcome here.
 
-Standards content (`quality/security.md`) is guidance for adopting
+Standards content (`core/security.md`) is guidance for adopting
 projects, not a guarantee; always review against your own threat model.

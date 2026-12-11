@@ -4,7 +4,7 @@
 
 ## Checklist
 
-- [ ] Claims are measurable/verifiable; targets labelled as targets
+- [ ] Claims are measurable/verifiable; targets labeled as targets
 - [ ] `AGENTS.md` still condensed (detail pushed to topic docs)
 - [ ] Relative links between docs still work
 - [ ] JSON templates parse; `bash .github/scripts/smoke-test.sh` passes

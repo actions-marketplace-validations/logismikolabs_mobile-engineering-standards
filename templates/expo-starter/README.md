@@ -1,8 +1,9 @@
 # Expo Starter Template
 
-A small, production-shaped Expo starting point: strict TypeScript, Expo
-Router, Hermes, SQLite and secure storage wired, centralized networking,
-structured logging, shared UI states, tests, CI gates, and size reporting.
+A small, production-shaped Expo starting point. It wires strict
+TypeScript, Expo Router, and Hermes, plus SQLite, secure storage,
+centralized networking, structured logging, shared UI states, tests, CI
+gates, and size reporting.
 No state-management, UI kit, networking, or animation libraries by default.
 
 Version baseline was taken from the current `expo-template-blank-typescript`

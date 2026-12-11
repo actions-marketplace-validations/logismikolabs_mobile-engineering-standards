@@ -26,7 +26,7 @@ README instead of pretending these fit.
      produced. This is what CI measures directly.
   2. **Universal artifact size:** a single-variant build (for example a
      universal APK) where your process builds one for testing.
-  3. **Store-delivered download size:** what users download (Play delivery
+  3. **Store delivery size:** what users download (Play delivery
      size from AAB splits; App Store download size after thinning). The
      15 MB and 25 MB budgets apply here, and the number comes from the
      store console, supplied to tooling explicitly.
@@ -34,9 +34,9 @@ README instead of pretending these fit.
      where measurable on the reference device.
 - Baselines are independent per artifact type, platform, and application.
   `templates/scripts/size-report.mjs` stores them in one structured file
-  (`size-baseline.json`, schema version 2, keyed by
-  appId, platform, and artifactType, with app version, build number, git
-  SHA, build profile, sizes, and measurement timestamp per entry).
+  (`size-baseline.json`, schema version 2) keyed by appId, platform, and
+  artifactType. Each entry records app version, build number, git SHA,
+  build profile, sizes, and measurement timestamp.
   Recording an IPA baseline never overwrites an AAB baseline. Baseline
   updates are explicit (`--baseline`) and auditable in the release PR.
 - Track changes between releases. Investigate any increase over 10%, or

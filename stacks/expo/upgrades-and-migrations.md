@@ -53,7 +53,7 @@ matrix `npx expo-doctor` enforces.
 ## React Native version jumps
 
 React Native major upgrades inside an SDK upgrade follow the same
-process with extra care: New Architecture compatibility for every native
+process with extra care. New Architecture compatibility for every native
 module, codegen spec changes, and Hermes version changes can each break
 a module that typechecked fine. The device regression pass is where
 these surface; do not shorten it.

@@ -1,0 +1,103 @@
+/* Design tokens: the single source of theming for the site.
+   Color values mirror docs/BRAND.md in the repository root.
+   Breakpoints (920px, 640px) stay literal in media queries because CSS
+   custom properties cannot be used in media query conditions. */
+
+:root {
+  /* Color */
+  --color-ink: #0f172a;
+  --color-deep: #0b1220;
+  --color-teal: #0d9488;
+  --color-teal-dark: #0f766e;
+  --color-teal-hover: #115e59;
+  --color-teal-bright: #2dd4bf;
+  --color-teal-pale: #5eead4;
+  --color-teal-tint: #f0fdfa;
+  --color-amber: #fbbf24;
+  --color-slate: #475569;
+  --color-slate-light: #94a3b8;
+  --color-slate-pale: #cbd5e1;
+  --color-cloud: #e2e8f0;
+  --color-line: #e2e8f0;
+  --color-mist: #f1f5f9;
+  --color-surface: #ffffff;
+  --color-surface-dark: #1e293b;
+  --color-border-dark: #334155;
+  --color-hero-end: #134e4a;
+  --color-header-bg: rgba(11, 18, 32, 0.94);
+  --color-panel-bg: rgba(30, 41, 59, 0.72);
+  --color-pill-teal-bg: #ccfbf1;
+  --color-pill-amber-bg: #fef3c7;
+  --color-pill-amber-text: #92400e;
+
+  /* Legacy aliases used across templates */
+  --ink: var(--color-ink);
+  --deep: var(--color-deep);
+  --teal: var(--color-teal);
+  --teal-bright: var(--color-teal-bright);
+  --amber: var(--color-amber);
+  --slate: var(--color-slate);
+  --mist: var(--color-mist);
+  --line: var(--color-line);
+  --paper: var(--color-surface);
+
+  /* Typography */
+  --font-sans: ui-sans-system, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Consolas, monospace;
+
+  /* Radius */
+  --radius: 14px;
+  --radius-xs: 5px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  /* Shadow */
+  --shadow-hero: 0 24px 60px rgb(0 0 0 / 0.45);
+  --shadow-card: 0 10px 30px rgb(15 23 42 / 0.08);
+
+  /* Spacing scale (4px base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-2-5: 0.625rem;
+  --space-3: 0.75rem;
+  --space-3-5: 0.875rem;
+  --space-4: 1rem;
+  --space-4-5: 1.125rem;
+  --space-5: 1.25rem;
+  --space-5-5: 1.375rem;
+  --space-6: 1.5rem;
+  --space-6-5: 1.625rem;
+  --space-7: 1.75rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-11: 2.75rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* Semantic spacing */
+  --pad-card: var(--space-5-5);
+  --pad-panel: var(--space-4-5);
+  --pad-control-y: var(--space-2-5);
+  --header-offset: 84px;
+
+  /* Prose rhythm */
+  --prose-para-gap: 0.75em;
+  --prose-list-gap: 0.75em;
+  --prose-li-gap: 0.25em;
+  --prose-li-para-gap: 0.3em;
+  --prose-line-height: 1.6;
+
+  /* Layout */
+  --layout-max: 1180px;
+  --layout-narrow: 860px;
+  --docs-sidebar-width: 270px;
+  --article-max: 780px;
+  --measure-prose: 72ch;
+  --measure-intro: 68ch;
+  --measure-narrow: 64ch;
+  --measure-wide: 70ch;
+}
+
+

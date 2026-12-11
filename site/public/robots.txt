@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://theawesomenayak.github.io/mobile-engineering-standards/sitemap-index.xml

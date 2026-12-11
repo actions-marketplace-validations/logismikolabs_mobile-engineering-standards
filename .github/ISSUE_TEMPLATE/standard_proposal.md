@@ -11,12 +11,12 @@ labels: proposal
 
 ## Why: evidence
 
-<!-- Measurement, Play policy, SDK behaviour, or incident that motivates it.
+<!-- Measurement, Play policy, SDK behavior, or incident that motivates it.
      Unverifiable preferences will be closed; bring data. -->
 
 ## Where it belongs
 
-<!-- architecture/ performance/ quality/ release/ tooling/ templates/ -->
+<!-- core/ platforms/ stacks/ tooling/ release/ templates/ -->
 
 ## Cost of adoption
 
