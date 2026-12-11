@@ -78,7 +78,10 @@ native Android, native iOS, or Flutter. See `stacks/`.
 
 **Piloted**
 : Maturity status meaning budgets were verified on a real shipped
-project. Only the Expo/React Native track holds this status today.
+project. Expo/React Native holds this status from the original baseline
+work. Capacitor holds it for size budgets from the Universal TV Remote
+pilot (`stacks/capacitor-pilot.md`); reference-device cold start
+verification there is still pending.
 
 **Draft**
 : Maturity status meaning targets are written and waiting for a first

@@ -22,6 +22,7 @@ https://theawesomenayak.github.io/mobile-engineering-standards/docs/platforms/an
 https://theawesomenayak.github.io/mobile-engineering-standards/docs/platforms/ios/
 https://theawesomenayak.github.io/mobile-engineering-standards/docs/release/android-release/
 https://theawesomenayak.github.io/mobile-engineering-standards/docs/release/release-checklist/
+https://theawesomenayak.github.io/mobile-engineering-standards/docs/stacks/capacitor-pilot/
 https://theawesomenayak.github.io/mobile-engineering-standards/docs/stacks/capacitor/
 https://theawesomenayak.github.io/mobile-engineering-standards/docs/stacks/expo-react-native/
 https://theawesomenayak.github.io/mobile-engineering-standards/docs/stacks/expo/animations-and-games/

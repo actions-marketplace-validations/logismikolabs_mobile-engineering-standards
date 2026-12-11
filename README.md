@@ -72,7 +72,7 @@ say so in their first lines; treat their numbers as goals to verify.
 | Stack | Status | Ships to | Reference devices | Track |
 |---|---|---|---|---|
 | Expo / React Native | Piloted | Android, iOS | Galaxy A15 class, iPhone 12 | [`stacks/expo-react-native.md`](stacks/expo-react-native.md) |
-| Capacitor | Draft | Android, iOS | Galaxy A15 class, iPhone 12 | [`stacks/capacitor.md`](stacks/capacitor.md) |
+| Capacitor | Piloted (size) | Android, iOS | Galaxy A15 class, iPhone 12 | [`stacks/capacitor.md`](stacks/capacitor.md) |
 | Native Android (Kotlin) | Draft | Android | Galaxy A15 class | [`stacks/native-android.md`](stacks/native-android.md) |
 | Native iOS (Swift) | Draft | iOS | iPhone 12 | [`stacks/native-ios.md`](stacks/native-ios.md) |
 | Flutter | Draft | Android, iOS | Galaxy A15 class, iPhone 12 | [`stacks/flutter.md`](stacks/flutter.md) |

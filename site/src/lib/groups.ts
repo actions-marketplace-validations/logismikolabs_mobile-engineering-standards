@@ -67,6 +67,7 @@ export const DOC_ORDER: string[] = [
   'platforms/ios',
   'stacks/expo-react-native',
   'stacks/capacitor',
+  'stacks/capacitor-pilot',
   'stacks/native-android',
   'stacks/native-ios',
   'stacks/flutter',

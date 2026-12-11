@@ -1,9 +1,12 @@
 # Stack: Capacitor
 
-Status: **draft**.
+Status: **piloted** (size budgets verified on Universal TV Remote 1.1.8;
+see the [pilot record](capacitor-pilot.md). Reference-device cold start
+verification is still pending.
 
-Budgets below are targets to verify on first adoption on a real project;
-treat every number as unmeasured until a baseline release confirms it.
+Size budgets below were verified against that pilot. Treat startup
+numbers as unmeasured until a baseline release confirms them on the
+reference devices.
 
 Platform rules: `platforms/android.md`, `platforms/ios.md`, which apply
 unchanged because Capacitor ships native Android and iOS shells.
