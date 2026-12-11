@@ -1,0 +1,46 @@
+# Contributing
+
+Thanks for improving the platform. This repo is documentation, templates,
+and dependency-free tooling; contributions should keep it that way:
+concise, measurable, deterministic, and copy-paste ready.
+
+## Ground rules
+
+- **Every claim must be checkable.** If a change asserts a performance or
+  size rule, it should be verifiable from a release build or a device.
+  Targets are labelled as targets.
+- **Keep `AGENTS.md` condensed.** It gets copied into other projects and
+  read by agents; detail belongs in the linked topic docs.
+- **Templates must work as copied.** Renaming/copying instructions in
+  `README.md` and `templates/README.md` must stay accurate. Scripts ship
+  with tests beside them; run the suites below before submitting.
+- **Branding:** follow `docs/BRAND.md` (palette, voice, logo rules).
+- Plain Markdown, relative links between docs, no emoji, no hype.
+
+## Making a change
+
+1. Fork and branch from `main`.
+2. Make the change; run the checks below.
+3. Open a PR describing what changed and why, for rule changes, cite the
+   measurement or policy that motivates them.
+
+## Checks
+
+```bash
+node --test templates/scripts/size-report.test.mjs \
+         templates/scripts/check-dependencies.test.mjs \
+         templates/scripts/sbom.test.mjs \
+         templates/asset-factory/scripts/asset-factory.test.mjs
+bash .github/scripts/smoke-test.sh
+node .github/scripts/check-links.mjs
+node templates/asset-factory/scripts/validate-assets.mjs templates/asset-factory/examples/assets-manifest.json
+node templates/expo-starter/scripts/validate-assets.mjs templates/expo-starter/assets-manifest.json
+```
+
+CI (`.github/workflows/check.yml`) runs the same checks on every PR.
+
+## Scope
+
+In scope: standards content, templates, tooling scripts, docs and branding
+that help teams adopt the baseline. Out of scope: app-specific code,
+vendor endorsements, and rules that can't be measured.

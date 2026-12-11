@@ -1,0 +1,47 @@
+{
+  "name": "mobile-engineering-starter",
+  "version": "1.0.0",
+  "private": true,
+  "main": "expo-router/entry",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "lint": "expo lint",
+    "typecheck": "tsc --noEmit",
+    "test": "jest",
+    "doctor": "expo-doctor",
+    "check:deps": "node scripts/check-dependencies.mjs",
+    "check": "npm run typecheck && npm run lint && npm test && npm run doctor && npm run check:deps",
+    "size:baseline": "node scripts/size-report.mjs",
+    "assets:validate": "node scripts/validate-assets.mjs assets-manifest.json"
+  },
+  "dependencies": {
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "expo": "~58.1.2",
+    "expo-constants": "~58.0.16",
+    "expo-linking": "~58.0.17",
+    "expo-router": "~58.0.35",
+    "expo-secure-store": "~58.0.4",
+    "expo-sqlite": "~58.0.18",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "^5.11.1"
+  },
+  "devDependencies": {
+    "@react-native/jest-preset": "^0.88.1",
+    "@types/jest": "^30.0.0",
+    "@types/react": "~19.3.0",
+    "babel-preset-expo": "~58.0.29",
+    "eslint": "^9.39.0",
+    "eslint-config-expo": "~58.0.4",
+    "expo-doctor": "^1.21.9",
+    "jest": "~30.5.2",
+    "jest-expo": "~58.0.16",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.3"
+  },
+  "jest": {
+    "preset": "jest-expo"
+  }
+}

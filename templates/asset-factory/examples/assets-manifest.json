@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "assets": [
+    {
+      "id": "example-banner",
+      "file": "assets/images/banner.png",
+      "category": "onboarding",
+      "generator": {
+        "name": "asset-factory/generate-assets.mjs",
+        "version": "1.0.0",
+        "source": "spec.json"
+      },
+      "license": "Project original (example)",
+      "maxBytes": 9184,
+      "expected": {
+        "width": 512,
+        "height": 256
+      },
+      "generatedAt": "2026-12-11T07:56:55.825Z",
+      "outputBytes": 4592
+    },
+    {
+      "id": "example-home-icon",
+      "file": "assets/icons/home.svg",
+      "category": "ui-icon",
+      "generator": {
+        "name": "asset-factory/generate-assets.mjs",
+        "version": "1.0.0",
+        "source": "spec.json"
+      },
+      "license": "Project original (example)",
+      "maxBytes": 722,
+      "expected": {
+        "width": 24,
+        "height": 24
+      },
+      "generatedAt": "2026-12-11T07:56:55.800Z",
+      "outputBytes": 361
+    }
+  ]
+}

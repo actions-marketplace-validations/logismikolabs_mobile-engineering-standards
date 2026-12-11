@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-label="Fast startup and 60 FPS">
+  <circle cx="320" cy="195" r="150" fill="#0F172A" opacity="0.06"/>
+  <circle cx="320" cy="195" r="108" fill="#CCFBF1"/>
+  <g transform="translate(320,205)">
+    <path d="M-105 20 A105 105 0 0 1 105 20" fill="none" stroke="#CBD5E1" stroke-width="22" stroke-linecap="round"/>
+    <path d="M-105 20 A105 105 0 0 1 58 -62" fill="none" stroke="#0D9488" stroke-width="22" stroke-linecap="round"/>
+    <g stroke="#64748B" stroke-width="6" stroke-linecap="round">
+      <line x1="-105" y1="20" x2="-88" y2="20"/><line x1="-74" y1="-52" x2="-62" y2="-38"/>
+      <line x1="0" y1="-105" x2="0" y2="-88"/><line x1="74" y1="-52" x2="62" y2="-38"/><line x1="105" y1="20" x2="88" y2="20"/>
+    </g>
+    <line x1="0" y1="20" x2="52" y2="-52" stroke="#F59E0B" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="0" cy="20" r="15" fill="#F59E0B"/>
+  </g>
+  <rect x="96" y="72" width="168" height="44" rx="22" fill="#0F172A"/>
+  <text x="180" y="102" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" fill="#FFFFFF">60 FPS</text>
+  <rect x="376" y="72" width="172" height="44" rx="22" fill="#FBBF24"/>
+  <text x="462" y="102" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" fill="#0F172A">&lt; 2.5 s start</text>
+  <text x="320" y="362" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#64748B">measured on a Galaxy A15-class device</text>
+</svg>

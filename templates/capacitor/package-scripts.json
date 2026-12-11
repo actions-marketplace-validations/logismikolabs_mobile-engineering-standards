@@ -1,0 +1,11 @@
+{
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "cap:doctor": "cap doctor",
+    "build:web": "npm run typecheck && vite build",
+    "cap:sync": "cap sync",
+    "check": "npm run typecheck && npm run lint && npm run test && npm run cap:doctor"
+  }
+}

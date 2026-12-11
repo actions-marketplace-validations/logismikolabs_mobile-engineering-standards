@@ -1,0 +1,96 @@
+# Copy to .github/workflows/production-artifact.yml in an Expo project.
+# Production artifact validation: builds release artifacts, gates size against
+# per-type baselines, uploads machine-readable reports. Runs only from release
+# branches, tags, or manual dispatch, inside the protected "production"
+# GitHub environment where signing credentials live. Never trigger this from
+# pull requests, and never use it with credentials available to fork PRs.
+#
+# Required setup (deliberate, per project):
+# - Expo account token as the production environment secret EXPO_TOKEN, with
+#   EAS credentials (Android keystore, iOS certificates/profiles) configured
+#   in EAS, not committed to the repo.
+# - Repository variable SIZE_APP_ID matching scripts/size-report.mjs app ids.
+# - Repository variable BUILD_IOS=true to enable the iOS job (set to false
+#   or leave unset for Android-only projects).
+# - Pin the eas-cli version below to a reviewed release for your project.
+name: production-artifact
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_version:
+        description: "App version recorded in the size report"
+        required: true
+        type: string
+  push:
+    tags: ["v*"]
+    branches: [release/**]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-artifact-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build production AAB with EAS
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          mkdir -p artifacts
+          npx -y eas-cli build --platform android --profile production --non-interactive --output ./artifacts/app.aab
+      - name: Size gate (Android AAB)
+        run: |
+          node scripts/size-report.mjs ./artifacts/app.aab --check --strict --json \
+            --app-id "${{ vars.SIZE_APP_ID || 'default' }}" \
+            --profile production \
+            --version "${{ inputs.app_version || github.ref_name }}" \
+            > size-report-android.json
+          cat size-report-android.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: size-report-android
+          path: size-report-android.json
+
+  ios:
+    if: vars.BUILD_IOS == 'true'
+    runs-on: macos-14
+    environment: production
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build production IPA with EAS (macOS builder)
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          mkdir -p artifacts
+          npx -y eas-cli build --platform ios --profile production --non-interactive --output ./artifacts/app.ipa
+      - name: Size gate (iOS IPA)
+        run: |
+          node scripts/size-report.mjs ./artifacts/app.ipa --check --strict --json \
+            --app-id "${{ vars.SIZE_APP_ID || 'default' }}" \
+            --profile production \
+            --version "${{ inputs.app_version || github.ref_name }}" \
+            > size-report-ios.json
+          cat size-report-ios.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: size-report-ios
+          path: size-report-ios.json

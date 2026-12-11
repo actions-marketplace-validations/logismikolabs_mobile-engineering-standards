@@ -1,0 +1,29 @@
+{
+  "$comment": "Example project quality-gate declaration. Copy to the project root (for example quality-gates.json), adjust every number to the declared tier, and wire numeric budgets into CI (see tooling/ci-gates.md). Universal budgets live in core/performance-principles.md; numbers here are per-app declarations, including justified exceptions with review dates.",
+  "size": {
+    "growthThresholdPercent": 10,
+    "tier": "simple",
+    "maxStoreDeliveryBytes": 15728640,
+    "tiersMiB": {
+      "simple": 15,
+      "medium": 25,
+      "custom": null
+    }
+  },
+  "startup": {
+    "coldStartSecondsOnReferenceDevice": 2.5
+  },
+  "quality": {
+    "criticalVulnerabilitiesAllowed": 0,
+    "highVulnerabilitiesAllowed": 0,
+    "criticalBusinessLogicCoveragePercentExample": 80
+  },
+  "exceptions": [
+    {
+      "gate": "store delivery size",
+      "value": "declared custom budget in project README",
+      "reason": "example placeholder: replace with the real justification",
+      "reviewDate": "YYYY-MM-DD"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "assets": [
+    {
+      "id": "starter-adaptive-icon",
+      "file": "assets/adaptive-icon.png",
+      "category": "generated",
+      "generator": {
+        "name": "asset-factory/generate-assets.mjs",
+        "version": "1.0.0",
+        "source": "starter-assets-spec.json"
+      },
+      "license": "Project original",
+      "maxBytes": 15214,
+      "expected": {
+        "width": 1024,
+        "height": 1024
+      },
+      "generatedAt": "2026-12-11T08:01:58.773Z",
+      "outputBytes": 7607
+    },
+    {
+      "id": "starter-icon",
+      "file": "assets/icon.png",
+      "category": "generated",
+      "generator": {
+        "name": "asset-factory/generate-assets.mjs",
+        "version": "1.0.0",
+        "source": "starter-assets-spec.json"
+      },
+      "license": "Project original",
+      "maxBytes": 57838,
+      "expected": {
+        "width": 1024,
+        "height": 1024
+      },
+      "generatedAt": "2026-12-11T08:01:58.724Z",
+      "outputBytes": 28919
+    },
+    {
+      "id": "starter-splash",
+      "file": "assets/splash.png",
+      "category": "generated",
+      "generator": {
+        "name": "asset-factory/generate-assets.mjs",
+        "version": "1.0.0",
+        "source": "starter-assets-spec.json"
+      },
+      "license": "Project original",
+      "maxBytes": 36348,
+      "expected": {
+        "width": 1284,
+        "height": 2778
+      },
+      "generatedAt": "2026-12-11T08:01:58.855Z",
+      "outputBytes": 18174
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-label="Security and privacy">
+  <defs>
+    <linearGradient id="s" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14B8A6"/><stop offset="1" stop-color="#0D9488"/>
+    </linearGradient>
+  </defs>
+  <circle cx="320" cy="195" r="150" fill="#0F172A" opacity="0.06"/>
+  <circle cx="320" cy="195" r="108" fill="#CCFBF1"/>
+  <path d="M320 78 L414 112 L414 198 C414 268 372 312 320 332 C268 312 226 268 226 198 L226 112 Z" fill="url(#s)"/>
+  <path d="M282 198 L310 228 L362 166" fill="none" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- lock -->
+  <g transform="translate(396,258)">
+    <rect x="-30" y="0" width="60" height="48" rx="10" fill="#0F172A"/>
+    <path d="M-16 0 L-16 -16 A16 16 0 0 1 16 -16 L16 0" fill="none" stroke="#0F172A" stroke-width="10"/>
+    <circle cx="0" cy="24" r="7" fill="#FBBF24"/>
+  </g>
+  <rect x="88" y="72" width="142" height="44" rx="22" fill="#0F172A"/>
+  <text x="159" y="102" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" fill="#FFFFFF">No secrets</text>
+  <rect x="410" y="72" width="152" height="44" rx="22" fill="#FBBF24"/>
+  <text x="486" y="102" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" fill="#0F172A">HTTPS only</text>
+</svg>

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/theawesomenayak/mobile-engineering-standards/templates/asset-factory/asset-manifest.schema.json",
+  "title": "Mobile asset manifest (schema version 1)",
+  "type": "object",
+  "required": ["schemaVersion", "assets"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "basePath": { "type": "string", "description": "Directory asset files resolve against, relative to the manifest location. Defaults to the manifest directory." },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "file"],
+        "properties": {
+          "id": { "type": "string" },
+          "file": { "type": "string" },
+          "category": { "type": "string", "description": "One of the categories in core/asset-management.md." },
+          "generator": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "name": { "type": "string" },
+              "version": { "type": "string" },
+              "source": { "type": "string", "description": "Source specification, scene, or seed record." }
+            },
+            "additionalProperties": true
+          },
+          "license": { "type": "string" },
+          "maxBytes": { "type": "integer", "minimum": 0 },
+          "expected": {
+            "type": "object",
+            "properties": {
+              "width": { "type": "integer", "minimum": 1 },
+              "height": { "type": "integer", "minimum": 1 }
+            },
+            "additionalProperties": false
+          },
+          "transparent": { "type": "boolean" },
+          "generatedAt": { "type": "string", "format": "date-time" },
+          "outputBytes": { "type": "integer", "minimum": 0 }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

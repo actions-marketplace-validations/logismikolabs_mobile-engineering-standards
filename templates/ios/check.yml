@@ -1,0 +1,32 @@
+# Copy to .github/workflows/check.yml in a native iOS project.
+# macOS runners cost more minutes than Linux; keep this workflow focused on tests and lint.
+# Signing for distribution belongs in your release pipeline (Fastlane Match,
+# EAS Build, Codemagic, or local Xcode), not in this check workflow.
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode.app
+      - name: SwiftLint (if configured)
+        run: |
+          if [ -f .swiftlint.yml ]; then brew install swiftlint && swiftlint --strict; else echo "no .swiftlint.yml, skipping"; fi
+      - name: Unit tests
+        run: |
+          # Adjust scheme and destination to the project. iPhone 12 simulator
+          # mirrors the reference device class used for budgets.
+          xcodebuild test \
+            -scheme App \
+            -destination 'platform=iOS Simulator,name=iPhone 12' \
+            -resultBundlePath TestResults.xcresult

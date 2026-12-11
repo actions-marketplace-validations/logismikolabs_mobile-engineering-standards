@@ -1,0 +1,419 @@
+<p align="center">
+  <img src="assets/banner.svg" alt="Mobile Engineering Standards. Small. Fast. Shipped." width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/theawesomenayak/mobile-engineering-standards/actions/workflows/check.yml"><img src="https://github.com/theawesomenayak/mobile-engineering-standards/actions/workflows/check.yml/badge.svg" alt="check status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/theawesomenayak/mobile-engineering-standards" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/Platform-Android_%7C_iOS-3DDC84" alt="Platform: Android and iOS">
+  <img src="https://img.shields.io/badge/Stacks-Expo_%7C_Capacitor_%7C_Native_%7C_Flutter-4630EB?logo=expo&amp;logoColor=white" alt="Stacks: Expo, Capacitor, native, Flutter">
+  <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-2DD4BF" alt="PRs welcome"></a>
+</p>
+
+<p align="center">
+  <a href="#quickstart"><img src="https://img.shields.io/badge/Adopt_the_standards-0F766E?style=for-the-badge" alt="Adopt the standards"></a>
+  <a href="#budgets"><img src="https://img.shields.io/badge/See_the_budgets-334155?style=for-the-badge" alt="See the budgets"></a>
+  <a href="https://github.com/theawesomenayak/mobile-engineering-standards/issues/new?template=standard_proposal.md"><img src="https://img.shields.io/badge/Pilot_a_draft_track-334155?style=for-the-badge" alt="Pilot a draft track"></a>
+</p>
+
+**Mobile apps fail quietly before the first screen.**
+A 40 MB download on a metered data plan. A 6 second cold start on a
+two-year-old phone. A store rejection in week three because signing,
+privacy manifest, or target API was left to the last day.
+
+Mobile Engineering Standards turns those failures into gates you check
+early, with numbers. One universal budget table. One ruleset per platform
+(Android, iOS). One track per stack (Expo/React Native, Capacitor,
+native Android, native iOS, Flutter). Every target ships with the
+measurement method that proves or breaks it.
+
+Copy the core ruleset plus your platform and stack files into a project,
+declare a size budget, wire one check command. The standards are in
+force the same afternoon.
+
+<table>
+  <tr>
+    <td align="center"><img src="assets/illustrations/size.svg" alt="Small download size" width="320"><br><b>Size you can verify</b><br>Artifact size and store delivery size recorded every release: AAB splits on Play, thinned download size on the App Store. Growth over 10% fails CI until someone explains it.</td>
+    <td align="center"><img src="assets/illustrations/speed.svg" alt="Startup and frame rate" width="320"><br><b>Fast on the phones people own</b><br>Cold start under 2.5 seconds and a 60 FPS target, measured on a Galaxy A15 class phone and an iPhone 12. Your flagship measurements stay in your notes.</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/illustrations/shield.svg" alt="Security and privacy" width="320"><br><b>Secure and private by construction</b><br>Secrets live in Keychain, Keystore, or SecureStore. Permissions carry purpose strings. One data inventory feeds Play Data Safety and the App Store privacy labels.</td>
+    <td align="center"><img src="assets/illustrations/release.svg" alt="Release checklist" width="320"><br><b>Releases with gates</b><br>Analyze, test, size report, physical device check, beta track, staged or phased rollout. In that order, every release.</td>
+  </tr>
+</table>
+
+## Budgets
+
+One table for every platform and stack. The full rules, measurement
+methods, and reference devices live in
+[`core/performance-principles.md`](core/performance-principles.md).
+
+| Metric | Target |
+|---|---|
+| Simple app, store delivery size | **Under 15 MB** |
+| Medium app, store delivery size | **Under 25 MB** |
+| Cold start, reference device | **Under 2.5 s** |
+| Animation on the heaviest core screen | **60 FPS** |
+| Critical crashes at release | **Zero known** |
+| Typecheck, analysis, and lint errors | **Zero** |
+
+Delivery size means the number stores show users: Play delivery size
+from AAB splits on Android, App Store download size after thinning on
+iOS. Games and media heavy apps declare a custom budget in the project
+README. A declared exception ages better than silent drift.
+
+## Choose your track
+
+Each stack track states a maturity status. **Piloted** means budgets
+were verified on a real shipped project. **Draft** means the targets
+are written and waiting for a first pilot to confirm them. Draft tracks
+say so in their first lines; treat their numbers as goals to verify.
+
+| Stack | Status | Ships to | Reference devices | Track |
+|---|---|---|---|---|
+| Expo / React Native | Piloted | Android, iOS | Galaxy A15 class, iPhone 12 | [`stacks/expo-react-native.md`](stacks/expo-react-native.md) |
+| Capacitor | Draft | Android, iOS | Galaxy A15 class, iPhone 12 | [`stacks/capacitor.md`](stacks/capacitor.md) |
+| Native Android (Kotlin) | Draft | Android | Galaxy A15 class | [`stacks/native-android.md`](stacks/native-android.md) |
+| Native iOS (Swift) | Draft | iOS | iPhone 12 | [`stacks/native-ios.md`](stacks/native-ios.md) |
+| Flutter | Draft | Android, iOS | Galaxy A15 class, iPhone 12 | [`stacks/flutter.md`](stacks/flutter.md) |
+
+Platform rules sit under the stacks: [`platforms/android.md`](platforms/android.md)
+for Play policy, AAB, target API, and Android vitals; [`platforms/ios.md`](platforms/ios.md)
+for signing and provisioning, the privacy manifest, review rules,
+TestFlight, and phased release.
+
+## Pick the right stack
+
+Choose in this order: stores you must ship to, skills you can hire and
+retain, code you already own, then framework preference. The framework
+decision is the last one on the list because teams switch frameworks
+more easily than they switch hiring pools.
+
+Answer five questions first:
+
+1. **Which stores in year one?** Android only, iOS only, or both on a
+   fixed date? A single store deadline often decides the track alone.
+2. **Which language can the team maintain for two years?** TypeScript,
+   Kotlin, Swift, or Dart. Staffing beats fashion here; the best stack
+   is the one your next hire can debug at 2 a.m.
+3. **What code already exists?** A production web app, a React Native
+   codebase, or nothing. Existing assets are the cheapest head start
+   you will ever get, and throwing them away needs a reason.
+4. **What shape is the app?** Forms, lists, and content behave very
+   differently under each track than custom drawing, games, or deep
+   platform features such as widgets, background work, Bluetooth, and
+   health integrations.
+5. **Whose interface language wins?** Platform-native look and feel on
+   each store, or one identical design on both? Both are valid. They
+   point at different tracks.
+
+### Scenario guide
+
+| Your situation | Start with | Why | Watch out for |
+|---|---|---|---|
+| TypeScript team, both stores, standard business or content app | Expo / React Native | Native rendering, over-the-air JavaScript updates, mature tooling, and the only piloted track in this repo | Native heavy features mean native modules; budget their size and maintenance |
+| Production web app already exists and the store presence is the goal | Capacitor | The web bundle ships as-is inside a native shell, so the team ships code it already knows | The web bundle is the size budget, and WebView performance differs per platform; test on reference devices |
+| Android only, Kotlin skills in house, platform-deep features | Native Android | Direct access to every OS API, baseline profiles for startup, and the smallest possible runtime overhead | You own the whole platform surface, including every Android version quirk |
+| iOS only, Swift skills in house, Apple experience is the product | Native iOS | SwiftUI, first access to new OS capabilities, and the shipping experience App Store review expects | Signing, provisioning, and review discipline become core skills, per [`platforms/ios.md`](platforms/ios.md) |
+| One codebase, both stores, identical custom UI matters most, team willing to learn Dart | Flutter | One Dart codebase renders its own UI consistently on both platforms, with its own size analysis tooling | Platform features arrive through plugins or channels, each with its own maintenance record to vet |
+| Game with custom rendering or real 3D | A game engine first, then this repo's core and platform rules | Rendering requirements pick the engine; the store, signing, size, and release gates still apply unchanged | Do not force a UI framework to do engine work because the team knows it |
+
+### Break a tie with a spike
+
+When two tracks still look equal, build the hardest screen in both
+within one week. Use the same content, then measure the three numbers
+this repo cares about on the reference devices: artifact size, cold
+start to that screen, and scroll or interaction smoothness. Keep the
+spike code; the losing prototype still documents why the winner won.
+
+Record the decision and its reason in the project README profile from
+the quickstart below. Switching stacks later usually means rewriting
+the UI layer, while the core and platform rules in this repo carry
+over. Choose for the team and codebase you have, and let the spike
+settle the rest.
+
+## Quickstart
+
+### 1. Clone the standards
+
+```bash
+git clone https://github.com/theawesomenayak/mobile-engineering-standards.git
+```
+
+### 2. Copy the ruleset into your app
+
+```bash
+cp mobile-engineering-standards/AGENTS.md ./AGENTS.md
+cp mobile-engineering-standards/platforms/ios.md ./docs/ios.md          # your platform file
+cp mobile-engineering-standards/stacks/capacitor.md ./docs/capacitor.md # your stack file
+```
+
+Re-copy `AGENTS.md` when the standards change. Edit the copy locally
+and the next update overwrites your edits; keep project specifics in
+your own README instead.
+
+### 3. Copy templates and wire the check command
+
+```bash
+mkdir -p scripts
+cp mobile-engineering-standards/templates/scripts/size-report.mjs ./scripts/
+```
+
+Then add the stack check command from [`tooling/ci-gates.md`](tooling/ci-gates.md)
+(`npm run check` for Expo and Capacitor, `./gradlew lint test` for
+native Android, `xcodebuild test` for native iOS, `flutter analyze`
+and `flutter test` for Flutter) and the matching workflow from
+`templates/<your-stack>/`.
+
+### 4. Declare your project profile
+
+One block in your project README:
+
+```markdown
+Platforms: Android, iOS
+Stack: Capacitor (draft track, baselines recorded 2026-XX-XX)
+Size tier: simple (under 15 MB delivery)
+Reference devices: Galaxy A15, iPhone 12
+Build pipeline: EAS Build / local Gradle / Xcode (pick one, record it)
+Crash reporting: Play vitals + MetricKit
+```
+
+### 5. Record the first baseline
+
+```bash
+node scripts/size-report.mjs path/to/app.aab --baseline   # .aab, .apk, or .ipa
+```
+
+Sample output:
+
+```text
+app.aab: 12.40 MB (13002342 bytes)
+Baseline: 11.90 MB  Delta: +4.2%
+```
+
+From then on, `--check` fails the build when an artifact grows over
+10% against the committed baseline. The fix conversation happens in
+the pull request, with the APK Analyzer, bundletool, or Xcode size
+report open.
+
+<details>
+<summary>Stack template shortcuts</summary>
+
+```bash
+# Expo / React Native
+cp mobile-engineering-standards/templates/expo/eas.profiles.json ./eas.json
+cp mobile-engineering-standards/templates/expo/pull_request_template.md ./.github/pull_request_template.md
+# merge templates/expo/tsconfig.strict.json into tsconfig.json
+
+# Capacitor
+cp mobile-engineering-standards/templates/capacitor/check.yml ./.github/workflows/check.yml
+# merge templates/capacitor/package-scripts.json scripts into package.json
+
+# Native iOS (privacy manifest goes in the app target)
+cp mobile-engineering-standards/templates/ios/check.yml ./.github/workflows/check.yml
+cp mobile-engineering-standards/templates/ios/PrivacyInfo.xcprivacy ./App/PrivacyInfo.xcprivacy
+
+# Native Android and Flutter
+cp mobile-engineering-standards/templates/android/check.yml ./.github/workflows/check.yml
+cp mobile-engineering-standards/templates/flutter/check.yml ./.github/workflows/check.yml
+```
+
+</details>
+
+## How a release is gated
+
+```mermaid
+flowchart LR
+    PR[Pull request] --> CHECK["Stack check<br/>analyze · lint · tests · doctor"]
+    CHECK --> SIZE["Size report<br/>vs baseline, over 10% fails"]
+    SIZE --> DEVICE["Physical devices<br/>reference Android + iOS"]
+    DEVICE --> BETA["Beta track<br/>internal / TestFlight"]
+    BETA --> ROLLOUT["Staged or phased rollout<br/>crashes · hangs · cold start"]
+```
+
+The copy-paste version is [`release/release-checklist.md`](release/release-checklist.md),
+with separate Android and iOS sections at the end.
+
+Two workflow shapes keep this cheap and safe
+([`tooling/ci-gates.md`](tooling/ci-gates.md)): pull request validation
+runs lockfile install, typecheck, lint, tests, doctor checks,
+dependency policy validation, and asset validation with read-only
+permissions and no signing credentials. Production artifact validation
+runs only from release branches, tags, or manual dispatch inside a
+protected environment: it builds the AAB (and the IPA on a macOS runner
+when iOS is configured), gates size per artifact type, and uploads
+JSON reports. Every third-party action in the templates is pinned to a
+reviewed commit SHA.
+
+## Tooling you can run today
+
+Dependency-free Node scripts live in [`templates/scripts/`](templates/README.md)
+and the asset factory in [`templates/asset-factory/`](templates/asset-factory/README.md).
+Copy them into a project and they work as-is on Windows, macOS, and Linux CI.
+
+| Tool | Command | What it proves |
+|---|---|---|
+| Size baselines | `node scripts/size-report.mjs app.aab --check --strict --json` | Per-artifact growth against independent baselines (AAB, APK, IPA, JS bundle, asset bundle), budgets, exit codes 0 to 3 |
+| Dependency policy | `node scripts/check-dependencies.mjs` | Lockfile committed, no floating or local production specs |
+| SBOM | `node scripts/sbom.mjs --lockfile package-lock.json --out sbom.cdx.json` | CycloneDX inventory with licenses and hashes ([`tooling/sbom.md`](tooling/sbom.md)) |
+| Asset validator | `node tools/asset-factory/scripts/validate-assets.mjs assets-manifest.json --scan src/assets` | Dimensions, formats, sizes, SVG safety, duplicates, unregistered files |
+| Asset generator | `node tools/asset-factory/scripts/generate-assets.mjs spec.json --out src/assets` | Deterministic SVG and PNG outputs with recorded provenance |
+
+Every script ships with Node built-in tests (`node --test`) covering the
+failure modes that matter: missing and corrupt baselines, growth over
+threshold, platform mismatch, unsafe SVGs, and duplicate content.
+
+## Asset pipeline
+
+Treat assets as code. The standard in
+[`core/asset-management.md`](core/asset-management.md) covers icons,
+splash screens, game sprites and atlases, fonts, audio, and store
+graphics. Deterministic local generation (hand-authored SVG, the factory
+generator, Pillow, scripted Blender) is the default; optional local AI
+generation feeds source files into the same manifest with provenance
+recorded. The pipeline guide is [`tooling/asset-pipeline.md`](tooling/asset-pipeline.md).
+
+## Expo starter
+
+[`templates/expo-starter/`](templates/expo-starter/README.md) is a
+working starting point, not a pile of snippets: Expo Router routes, a
+root error boundary, strict TypeScript, structured logging with secret
+redaction, centralized networking with cancellation and idempotent
+retries, SecureStore and SQLite examples, shared loading, error, and
+empty states, Jest tests, EAS profiles, and the CI workflows above. The
+adoption sequence in its README creates a fresh Expo app, overlays the
+starter, re-pins versions with `expo install`, and records the first
+size baselines. No state library, UI kit, or animation library ships by
+default.
+
+## Standards map
+
+| Topic | Core | Android | iOS | Stack file |
+|---|---|---|---|---|
+| Budgets and measurement rules | Yes | Delivery size from splits | Download size after thinning | Artifact tooling per stack |
+| Startup and memory discipline | Yes | Vitals and Macrobenchmark | MetricKit and Instruments | Profiler per stack |
+| Rendering and animation | Principles | Compose and Views notes | SwiftUI notes | Full rules per stack |
+| Security and privacy | Yes | Data Safety, backup rules | Privacy manifest, labels, Keychain | Secure storage per stack |
+| Accessibility | Yes | TalkBack specifics | VoiceOver and Dynamic Type | Component guidance per stack |
+| Testing | Yes | Espresso and Compose tests | XCTest and XCUITest | Jest, Maestro, integration tests |
+| Store policy and signing | Gate list | Play target API, AAB | Provisioning, review, phased release | Build pipeline per stack |
+| CI gates | Yes | Gradle workflow template | macOS workflow template | Check command per stack |
+
+## The five principles
+
+1. **Measure on real devices.** Release builds, a Galaxy A15 class
+   phone, an iPhone 12, delivered size numbers, every release.
+2. **Every dependency earns its place.** Documented purpose plus
+   binary size impact in the pull request, or the dependency stays out.
+   Native heavy libraries, plugins, and SDKs need explicit justification
+   against the budget.
+3. **Fast where it hurts.** Startup path, lists, and animation get the
+   profiling budget first. Memoisation and micro-optimisation follow
+   evidence.
+4. **Secure and private by construction.** Secrets in platform secure
+   storage, minimal permissions and data, one inventory behind both
+   store declarations.
+5. **Smallest maintainable app.** Accessibility, reliability, and future
+   maintenance outrank a few hundred KB saved today.
+
+## FAQ
+
+<details>
+<summary>Is this official Expo, Apple, or Google guidance?</summary>
+
+No. Platform files summarize current store policy and link the rules
+that matter at release time; the budgets and gates are this project's
+own engineering targets. Check the linked store policies before each
+release, because both stores revise requirements yearly.
+</details>
+
+<details>
+<summary>Does adopting this mean switching stacks?</summary>
+
+No. Pick the track for the stack you already ship. The core rules and
+platform files apply unchanged; the stack file governs framework
+choices, rendering, and build tooling.
+</details>
+
+<details>
+<summary>What do the draft tracks need?</summary>
+
+A first real project. Adopt one, record baseline sizes and cold start
+times on the reference devices, and open a
+[standard proposal](https://github.com/theawesomenayak/mobile-engineering-standards/issues/new?template=standard_proposal.md)
+with the measurements. Verified numbers replace draft targets track by
+track.
+</details>
+
+<details>
+<summary>Can I ship iOS without a Mac?</summary>
+
+Yes. Managed build services such as EAS Build and Codemagic provide
+macOS builders, and Fastlane Match handles signing from a private
+repository. The iOS platform file covers the signing pieces you still
+own: certificates, provisioning, privacy manifest, and dSYM checks.
+</details>
+
+<details>
+<summary>Does this replace our linter and formatter setup?</summary>
+
+No. These standards sit above tooling. Lint and analysis rules stay in
+your project config; the release gates in this repo decide which
+checks block a merge and what evidence a release needs.
+</details>
+
+## Who this is for
+
+Solo builders and small teams shipping apps on Android and iOS who want
+release quality decided by measurements instead of memory. If your app
+runs on a two-year-old phone with a metered data plan, this repo was
+written for that user.
+
+## Pilot a draft track
+
+Capacitor, native Android, native iOS, and Flutter tracks are written
+and waiting for their first measured project. Adopt one, record the
+baselines, and bring the numbers back through a
+[standard proposal](https://github.com/theawesomenayak/mobile-engineering-standards/issues/new?template=standard_proposal.md).
+Pilots move a track from draft to piloted, with the evidence attached.
+
+<details>
+<summary>Full repo map</summary>
+
+```text
+mobile-engineering-standards/
+├── AGENTS.md                  # condensed core ruleset plus platform/stack selector
+├── core/                      # budgets · dependency policy · security · accessibility
+│                              # testing · networking and data · assets · architecture
+├── platforms/                 # android.md · ios.md
+├── stacks/                    # expo-react-native · capacitor · native-android
+│                              # native-ios · flutter · expo/ (deep guides)
+├── release/                   # shared gates and acceptance checklist
+├── tooling/                   # CI gates · dependency audit · SBOM · asset pipeline
+├── templates/                 # scripts · per-stack workflows · asset factory · expo starter
+├── assets/                    # logo · banner · illustrations
+└── docs/BRAND.md              # identity, palette, voice, maturity labels
+```
+
+Paths from the earlier Expo/Android-only layout (`performance/`,
+`architecture/`, `quality/`, `release/android-release.md`) hold
+one-line redirect stubs to the new locations.
+
+</details>
+
+## Contributing
+
+Rules change when measurements or store policies do. Bring data, keep
+`AGENTS.md` condensed, and keep templates copy-paste true, following
+[CONTRIBUTING.md](CONTRIBUTING.md). Security issues travel through
+[private reporting](SECURITY.md). Participation follows our
+[Code of Conduct](CODE_OF_CONDUCT.md). Brand assets and writing voice
+live in [`docs/BRAND.md`](docs/BRAND.md).
+
+<p align="center">
+  <img src="assets/logo.svg" alt="Mobile Engineering Standards logo" width="72">
+  <br>
+  <b>Small. Fast. Shipped.</b>
+  <br>
+  <a href="LICENSE">MIT License</a> · <a href="#quickstart">Adopt the standards</a> · <a href="https://github.com/theawesomenayak/mobile-engineering-standards/issues/new?template=standard_proposal.md">Pilot a draft track</a>
+</p>

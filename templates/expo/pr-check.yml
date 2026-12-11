@@ -1,0 +1,55 @@
+# Copy to .github/workflows/pr-check.yml in an Expo project.
+# Pull-request validation only: no production builds, no signing credentials,
+# least-privilege permissions. Assumes scripts/check-dependencies.mjs and
+# scripts/size-report.mjs copied from the standards templates when present.
+name: pr-check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install from committed lockfile
+        run: npm ci
+      - name: Dependency policy validation
+        run: |
+          if [ -f scripts/check-dependencies.mjs ]; then node scripts/check-dependencies.mjs --json > dependency-report.json; cat dependency-report.json; fi
+      - name: Typecheck (strict)
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Unit tests
+        run: npm test
+      - name: Expo Doctor
+        run: npx expo-doctor
+      - name: Dependency vulnerability gate
+        # Threshold per project policy, for example quality-gates.json. Adjust deliberately.
+        run: npm audit --audit-level=high
+      - name: JSON and configuration validation
+        run: |
+          python3 -m json.tool package.json > /dev/null
+          if [ -f app.json ]; then python3 -m json.tool app.json > /dev/null; fi
+          if [ -f app.config.json ]; then python3 -m json.tool app.config.json > /dev/null; fi
+      - name: Asset validation (when the asset factory is adopted)
+        run: |
+          if [ -f scripts/validate-assets.mjs ] && [ -f assets-manifest.json ]; then
+            node scripts/validate-assets.mjs assets-manifest.json
+          else
+            echo "asset validation not configured, skipping"
+          fi

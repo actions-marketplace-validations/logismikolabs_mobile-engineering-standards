@@ -1,0 +1,29 @@
+{
+  "assets": [
+    {
+      "id": "example-home-icon",
+      "type": "svg",
+      "output": "assets/icons/home.svg",
+      "category": "ui-icon",
+      "width": 24,
+      "height": 24,
+      "background": "#0f172a",
+      "foreground": "#2dd4bf",
+      "shape": "circle",
+      "seed": 7,
+      "license": "Project original (example)"
+    },
+    {
+      "id": "example-banner",
+      "type": "png",
+      "output": "assets/images/banner.png",
+      "category": "onboarding",
+      "width": 512,
+      "height": 256,
+      "background": "#0f172a",
+      "foreground": "#2dd4bf",
+      "shape": "gradient",
+      "license": "Project original (example)"
+    }
+  ]
+}

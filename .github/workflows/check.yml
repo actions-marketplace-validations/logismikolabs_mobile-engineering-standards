@@ -1,0 +1,56 @@
+name: check
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Validate JSON templates
+        run: |
+          for f in $(find templates -name '*.json' -type f); do
+            python3 -m json.tool "$f" > /dev/null && echo "OK $f"
+          done
+      - name: Validate iOS privacy manifest template
+        run: python3 -c "import plistlib; plistlib.load(open('templates/ios/PrivacyInfo.xcprivacy','rb')); print('plist OK')"
+      - name: Validate workflow YAML templates
+        run: |
+          python3 -c "import yaml,glob; [yaml.safe_load(open(f)) for f in glob.glob('templates/**/*.yml', recursive=True)+glob.glob('.github/workflows/*.yml')]; print('YAML OK')"
+      - name: Check script syntax
+        run: |
+          node --check templates/scripts/size-report.mjs
+          node --check templates/scripts/check-dependencies.mjs
+          node --check .github/scripts/check-links.mjs
+      - name: Test size-report, dependency checker, and SBOM generator
+        run: |
+          node --check templates/scripts/check-dependencies.mjs
+          node --check templates/scripts/sbom.mjs
+          node --test templates/scripts/size-report.test.mjs templates/scripts/check-dependencies.test.mjs templates/scripts/sbom.test.mjs
+      - name: Test asset factory and validate its examples
+        run: |
+          node --check templates/asset-factory/scripts/validate-assets.mjs
+          node --check templates/asset-factory/scripts/generate-assets.mjs
+          node --test templates/asset-factory/scripts/asset-factory.test.mjs
+          node templates/asset-factory/scripts/validate-assets.mjs templates/asset-factory/examples/assets-manifest.json
+      - name: Smoke-test size-report.mjs
+        run: bash .github/scripts/smoke-test.sh
+      - name: Check internal Markdown links
+        run: node .github/scripts/check-links.mjs
+      - name: No em dashes in writing
+        run: |
+          EM=$(printf '\xe2\x80\x94')
+          if grep -rn "$EM" --include="*.md" --include="*.svg" --exclude-dir=.git .; then
+            echo "FAIL: em dash found in writing (U+2014). Use commas, colons, or separate sentences."
+            exit 1
+          fi
+          echo "no em dashes"
