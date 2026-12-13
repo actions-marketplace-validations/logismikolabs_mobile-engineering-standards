@@ -8,9 +8,11 @@
   <img src="https://img.shields.io/badge/Platform-Android_%7C_iOS-3DDC84" alt="Platform: Android and iOS">
   <img src="https://img.shields.io/badge/Stacks-Expo_%7C_Capacitor_%7C_Native_%7C_Flutter-4630EB?logo=expo&amp;logoColor=white" alt="Stacks: Expo, Capacitor, native, Flutter">
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-2DD4BF" alt="PRs welcome"></a>
+  <a href="https://logismikolabs.github.io/"><img src="https://img.shields.io/badge/by-Logismiko_Labs-0B1220?logo=github&logoColor=2DD4BF" alt="by Logismiko Labs"></a>
 </p>
 
 <p align="center">
+  <a href="https://logismikolabs.github.io/mobile-engineering-standards/"><img src="https://img.shields.io/badge/Documentation-0D9488?style=for-the-badge" alt="Documentation"></a>
   <a href="#quickstart"><img src="https://img.shields.io/badge/Adopt_the_standards-0F766E?style=for-the-badge" alt="Adopt the standards"></a>
   <a href="#budgets"><img src="https://img.shields.io/badge/See_the_budgets-334155?style=for-the-badge" alt="See the budgets"></a>
   <a href="https://github.com/logismikolabs/mobile-engineering-standards/issues/new?template=standard_proposal.md"><img src="https://img.shields.io/badge/Pilot_a_draft_track-334155?style=for-the-badge" alt="Pilot a draft track"></a>
@@ -431,5 +433,16 @@ live in [`docs/BRAND.md`](docs/BRAND.md).
   <br>
   <b>Small. Fast. Shipped.</b>
   <br>
-  <a href="LICENSE">MIT License</a> · <a href="#quickstart">Adopt the standards</a> · <a href="https://github.com/logismikolabs/mobile-engineering-standards/issues/new?template=standard_proposal.md">Pilot a draft track</a>
+  <a href="https://logismikolabs.github.io/mobile-engineering-standards/">Documentation</a> · <a href="LICENSE">MIT License</a> · <a href="#quickstart">Adopt the standards</a> · <a href="https://github.com/logismikolabs/mobile-engineering-standards/issues/new?template=standard_proposal.md">Pilot a draft track</a>
+</p>
+
+---
+
+<p align="center">
+  <a href="https://logismikolabs.github.io/">
+    <img src="assets/logismikolabs.jpg" alt="Logismiko Labs — Measured tools for shipping software." width="560">
+  </a>
+</p>
+<p align="center">
+  Built and maintained by <a href="https://github.com/logismikolabs"><strong>Logismiko Labs</strong></a> · <a href="mailto:logismikolabs@gmail.com">logismikolabs@gmail.com</a>
 </p>
