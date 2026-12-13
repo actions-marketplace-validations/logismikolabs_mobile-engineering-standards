@@ -1,0 +1,158 @@
+/* Reusable components. Every color, size, and spacing value comes
+   from tokens.css; base, layout, and prose styles live in
+   global.css, which imports this file right after the tokens. */
+
+/* Buttons */
+.cta-row { display: flex; gap: var(--space-3); flex-wrap: wrap; }
+.cta-row-spaced { margin-top: var(--pad-card); }
+.button {
+  display: inline-block; padding: var(--pad-button-y) var(--pad-card);
+  border-radius: var(--radius-pill); font-weight: 700; text-decoration: none;
+  font-size: var(--text-15);
+}
+.button-primary { background: var(--color-teal-bright); color: var(--color-deep); }
+.button-primary:hover { background: var(--color-teal-pale); color: var(--color-deep); }
+.button-ghost { border: 1px solid var(--color-slate); color: var(--color-cloud); }
+.button-ghost:hover { border-color: var(--color-teal-bright); color: var(--color-surface); }
+.button-secondary-light { border: 1px solid var(--color-line); color: var(--color-ink); background: var(--color-surface); }
+.button-secondary-light:hover { border-color: var(--color-teal-bright); color: var(--color-ink); }
+.button-dark { background: var(--color-ink); color: var(--color-surface); }
+.button-dark:hover { background: var(--color-surface-dark); color: var(--color-surface); }
+
+/* Cards and listings: one bordered-block pattern, three uses.
+   Shared declarations live on the group selector; padding and
+   heading deltas stay per component below. */
+.card, .guide-item, .search-result {
+  border: 1px solid var(--color-line); border-radius: var(--radius);
+  text-decoration: none; color: inherit; display: block;
+  background: var(--color-surface);
+}
+.card { padding: var(--pad-card); display: flex; flex-direction: column; }
+.card .tool-code { margin-top: auto; }
+.card:has(> .tool-code) p { margin-bottom: var(--space-4); }
+.card-meta { margin-top: var(--space-2); font-size: var(--text-12); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-slate); }
+.evidence-card { margin-top: var(--space-6); }
+.hero-sample { margin: var(--space-6) 0 0; max-width: 560px; }
+.misconceptions { display: grid; gap: var(--space-5); margin: 0; max-width: var(--measure-wide); }
+.misconceptions dt { font-weight: 700; color: var(--color-ink); margin-bottom: var(--space-1); }
+.misconceptions dd { margin: 0; color: var(--color-slate); }
+.compare-table { border-collapse: collapse; width: 100%; font-size: var(--text-14-5); }
+.compare-table caption { text-align: left; color: var(--color-slate); font-size: var(--text-13); padding-bottom: var(--space-2-5); }
+.compare-table th, .compare-table td { border: 1px solid var(--color-line); padding: var(--pad-cell-y) var(--pad-cell-x); text-align: left; vertical-align: top; }
+.compare-table th { background: var(--color-mist); }
+.evidence-output { margin-top: var(--space-6); }
+.evidence-output h3 { margin: 0 0 var(--space-3); font-size: 1.15rem; color: var(--color-ink); }
+.guide-item, .search-result { padding: var(--space-4-5) var(--pad-card); }
+.card:hover, .guide-item:hover, .search-result:hover { border-color: var(--color-teal-bright); }
+a.card:hover { box-shadow: var(--shadow-card); }
+.card h3 { margin: 0 0 var(--space-2); font-size: 1.15rem; color: var(--color-ink); }
+.guide-item h2, .guide-item h3 { margin: 0 0 6px; color: var(--color-ink); font-size: 1.15rem; }
+.search-result h3 { margin: 0 0 6px; color: var(--color-ink); font-size: 1.1rem; }
+.card p, .guide-item p, .search-result p { margin: 0; color: var(--color-slate); font-size: var(--text-14-5); }
+.card .status { display: inline-block; font-size: var(--text-12); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 9px; border-radius: var(--radius-pill); margin-bottom: var(--space-2-5); }
+.status-piloted { background: var(--color-pill-teal-bg); color: var(--color-teal-hover); }
+.status-draft { background: var(--color-pill-amber-bg); color: var(--color-pill-amber-text); }
+.search-result .path { font-size: var(--text-12); color: var(--color-teal-dark); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+.search-result .search-snippet { margin-top: var(--space-2); color: var(--color-ink); }
+.search-result mark { background: var(--color-pill-teal-bg); color: inherit; padding: 0 3px; border-radius: var(--radius-xs); font-weight: 700; }
+
+/* Budget strip with proportional bars. Widths are classes, one per
+   value in use, so markup carries no inline styles. */
+.budget-strip {
+  background: var(--color-panel-bg); border: 1px solid var(--color-border-dark);
+  border-radius: var(--radius-lg); padding: var(--space-6-5);
+}
+.budget-strip h2 { color: var(--color-surface); font-size: 1.05rem; margin: 0 0 var(--space-4-5); }
+.budget-strip table { width: 100%; border-collapse: collapse; font-size: var(--text-14-5); }
+.budget-strip caption { text-align: left; color: var(--color-slate-light); font-size: var(--text-12-5); padding-bottom: var(--space-2-5); }
+.budget-strip th { text-align: left; color: var(--color-slate-light); font-size: var(--text-12); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; padding: 0 0 var(--space-2); }
+.budget-strip th.value { text-align: right; }
+.strip-legend { color: var(--color-slate-light); font-size: var(--text-12-5); line-height: 1.5; margin: var(--space-3) 0 0; }
+.version-row { margin: var(--space-4) 0 0; }
+.version-pill { display: inline-block; border: 1px solid var(--color-slate-light); color: var(--color-cloud); border-radius: var(--radius-pill); padding: 3px 10px; font-family: var(--font-mono); font-size: var(--text-12); text-decoration: none; }
+.version-pill:hover { border-color: var(--color-teal-bright); color: var(--color-surface); }
+.budget-strip td { padding: var(--pad-cell-y) 0; border-top: 1px solid var(--color-surface-dark); color: var(--color-slate-pale); vertical-align: middle; }
+.budget-strip td.value { text-align: right; font-weight: 800; color: var(--color-surface); white-space: nowrap; padding-left: var(--space-4); }
+.budget-strip .bar-track { display: block; height: 6px; border-radius: var(--radius-pill); background: var(--color-surface-dark); margin-top: 7px; overflow: hidden; }
+.budget-strip .bar-fill { display: block; height: 100%; border-radius: var(--radius-pill); background: var(--color-teal-bright); }
+.budget-strip .bar-fill.amber { background: var(--color-amber); }
+.bar-fill.w-45 { width: 45%; }
+.bar-fill.w-60 { width: 60%; }
+.bar-fill.w-75 { width: 75%; }
+.bar-fill.w-100 { width: 100%; }
+
+/* Code blocks: one component for authored blocks (pre.code) and
+   Markdown-rendered blocks (.prose pre). Top padding reserves a
+   header row for the copy button, so the button never sits on code
+   text. Long lines wrap instead of scrolling sideways; copying
+   still returns the exact text. */
+pre {
+  position: relative;
+  font-family: var(--font-mono); font-size: var(--text-code);
+  line-height: var(--prose-line-height);
+}
+pre.code, .prose pre {
+  color: var(--color-cloud); border: 1px solid var(--color-border-dark);
+  border-radius: var(--radius); overflow-wrap: anywhere; white-space: pre-wrap;
+}
+pre.code { background: var(--color-deep); padding: var(--pad-code-top) var(--pad-card) var(--pad-card); overflow-x: hidden; }
+pre.code .c { color: var(--color-slate-light); }
+/* !important on background/color/overflow-x: Shiki sets all three
+   inline on Markdown-rendered blocks, and inline styles beat this
+   stylesheet. */
+.prose pre {
+  background: var(--color-deep) !important; color: var(--color-cloud) !important;
+  padding: var(--pad-code-top) var(--space-4-5) var(--space-4-5);
+  overflow-x: hidden !important;
+}
+.prose pre code {
+  background: transparent; border: 0; color: var(--color-cloud); padding: 0;
+  font-family: var(--font-mono); font-size: var(--text-code);
+  line-height: var(--prose-line-height);
+}
+pre :focus-visible { outline-color: var(--color-teal-bright); }
+.copy-btn {
+  position: absolute; top: 10px; right: 10px; z-index: var(--z-above);
+  background: var(--color-surface-dark); color: var(--color-cloud);
+  border: 1px solid var(--color-border-dark); border-radius: var(--radius-sm);
+  padding: 7px var(--space-3); font-size: var(--text-12-5); font-weight: 700; cursor: pointer;
+  min-height: var(--touch-target);
+}
+
+/* Search controls */
+.search-box { max-width: 720px; margin: 0 auto; }
+.search-input {
+  width: 100%; padding: var(--space-4) var(--space-5); font-size: var(--text-17);
+  border-radius: var(--radius-pill); border: 2px solid var(--color-line); outline: none;
+}
+.search-input:focus { border-color: var(--color-teal); }
+.search-input:focus-visible { outline: 3px solid var(--color-teal-dark); outline-offset: 2px; }
+.search-label { display: block; font-weight: 700; margin-bottom: var(--space-2-5); font-size: var(--text-15); }
+.search-row { position: relative; }
+.search-clear {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  background: var(--color-mist); border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill); padding: var(--space-2) var(--space-3-5);
+  font-weight: 700; cursor: pointer; color: var(--color-ink);
+}
+.search-status { color: var(--color-slate); font-size: var(--text-14); min-height: 1.4em; margin-top: var(--space-3); }
+.search-results { margin-top: var(--space-7); display: grid; gap: var(--space-3); }
+@media (pointer: coarse) {
+  .search-clear { min-height: var(--touch-target); padding: var(--space-2-5) var(--space-4); }
+  .site-nav kbd { display: none; }
+}
+.kbd-hint {
+  font-family: inherit; font-size: var(--text-11);
+  border: 1px solid var(--color-slate); border-radius: var(--radius-xs);
+  padding: 1px 5px; margin-left: var(--space-1);
+}
+
+/* Previous/next doc navigation */
+.doc-nav { display: flex; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-12); flex-wrap: wrap; }
+.doc-nav a {
+  border: 1px solid var(--color-line); border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4-5); text-decoration: none;
+  color: var(--color-ink); font-weight: 600; max-width: 320px;
+}
+.doc-nav a:hover { border-color: var(--color-teal-bright); }
+.doc-nav .dir { display: block; font-size: var(--text-12); color: var(--color-slate); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }

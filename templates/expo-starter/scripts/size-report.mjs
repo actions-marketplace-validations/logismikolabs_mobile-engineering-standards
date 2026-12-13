@@ -12,6 +12,7 @@
 //
 // Options:
 //   --json                     Machine-readable JSON to stdout (human text suppressed).
+//   --analyze                  List largest entries inside zip artifacts (aab/apk/ipa/zip).
 //   --strict                   Missing baseline is a failure even without --check.
 //   --threshold <percent>      Growth percent that fails --check. Default 10.
 //   --baseline-file <path>     Baseline file. Default: size-baseline.json
@@ -39,7 +40,7 @@
 // Exit codes: 0 ok | 1 gate failure (growth, budget, missing baseline in strict
 // mode) | 2 usage or validation error | 3 IO error or corrupt baseline file.
 //
-// Copy into a project as scripts/size-report.mjs. No dependencies. Node >= 18.
+// Bundled in the mes CLI (mes size). No dependencies. Node >= 22.
 import { statSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 
@@ -53,8 +54,38 @@ Artifact types (inferred from extension unless --artifact-type is given):
                         javascript-bundle  (platform: cross-platform)
   .zip                  asset-bundle       (platform: cross-platform)
 
-Exit codes: 0 ok | 1 gate failure | 2 usage/validation error | 3 IO/corrupt baseline.
-See the file header for the full option list.`;
+Modes:
+  (none)       Report sizes; compare against the matching baseline if one exists.
+  --baseline   Record or update the baseline for this artifact key (explicit, auditable).
+  --check      Compare against the baseline; fail when growth exceeds --threshold.
+               Without a matching baseline this is a failure.
+
+Options:
+  --json                     Machine-readable JSON to stdout.
+  --analyze                  List largest entries inside zip artifacts (aab/apk/ipa/zip)
+                             by uncompressed size, with per-folder totals.
+  --strict                   Missing baseline is a failure even without --check.
+  --threshold <percent>      Growth percent that fails --check. Default 10.
+  --baseline-file <path>     Baseline file. Default: size-baseline.json
+  --app-id <id>              Application identifier for the baseline key. Default: "default"
+                             (or $SIZE_APP_ID).
+  --platform <p>             android | ios | cross-platform. Inferred when omitted;
+                             a mismatch with the artifact type is a validation error.
+  --artifact-type <t>        android-aab | android-apk | ios-ipa |
+                             javascript-bundle | asset-bundle.
+  --version <v>              App version recorded in the baseline entry.
+  --build-number <n>         Build number recorded in the baseline entry.
+  --commit <sha>             Git commit SHA recorded in the entry (default: $GITHUB_SHA).
+  --profile <name>           Build profile recorded in the entry (for example "production").
+  --store-size-bytes <n>     Externally measured store delivery size in bytes.
+  --installed-size-bytes <n> Externally measured installed size in bytes.
+  --max-artifact-bytes <n>   Hard budget for the raw artifact size; exceeding fails --check.
+  --max-store-bytes <n>      Hard budget for the store delivery size; exceeding fails --check.
+  --help                     Show this help.
+
+Baselines are independent per (appId, platform, artifactType) in one structured
+file. Raw artifact size is never presented as store delivery size.
+Exit codes: 0 ok | 1 gate failure | 2 usage/validation error | 3 IO/corrupt baseline.`;
 
 const TYPE_PLATFORM = {
   'android-aab': 'android',
@@ -98,6 +129,7 @@ function parseArgs(argv) {
     else if (a === '--check') opts.mode = 'check';
     else if (a === '--json') opts.json = true;
     else if (a === '--strict') opts.strict = true;
+    else if (a === '--analyze') opts.analyze = true;
     else if (needValue.includes(a)) {
       const v = argv[++i];
       if (v === undefined) fail(EXIT.USAGE, `Missing value for ${a}`, opts.json);
@@ -196,10 +228,10 @@ if (existsSync(baselinePath)) {
   if (parsed && typeof parsed === 'object' && parsed.baselines && typeof parsed.baselines === 'object') {
     store = { schemaVersion: 2, baselines: parsed.baselines };
   } else if (parsed && Number.isFinite(parsed.bytes) && typeof parsed.file === 'string') {
-    // Legacy v1 single entry: migrate under the key its file extension implies.
+    // V1 single entry: migrate under the key its file extension implies.
     const lExt = parsed.file.slice(parsed.file.lastIndexOf('.')).toLowerCase();
     const lType = EXT_TYPE[lExt];
-    warnings.push('Legacy v1 baseline migrated in memory; it will be rewritten in v2 format on the next --baseline.');
+    warnings.push('v1 baseline migrated in memory; it will be rewritten in v2 format on the next --baseline.');
     if (lType) {
       store.baselines[`default|${TYPE_PLATFORM[lType]}|${lType}`] = {
         appId: 'default', platform: TYPE_PLATFORM[lType], artifactType: lType,
@@ -264,6 +296,55 @@ if (opts.mode === 'baseline' && (growthExceeded || artifactBudgetExceeded || sto
   exitCode = Math.max(exitCode, EXIT.GATE);
 }
 
+// --- Entry analysis for zip containers (aab/apk/ipa/zip) ------------------------------
+// Reads only the central directory: entry names and uncompressed sizes,
+// never decompressed content. Works for stored and deflated entries.
+function analyzeZip(buf) {
+  let eocd = -1;
+  for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--) {
+    if (buf.readUInt32LE(i) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) return { note: 'zip central directory not found', entries: 0, totalUncompressedBytes: 0, groups: [], topEntries: [] };
+  const count = buf.readUInt16LE(eocd + 10);
+  let off = buf.readUInt32LE(eocd + 16);
+  const entries = [];
+  for (let n = 0; n < count; n++) {
+    if (off + 46 > buf.length || buf.readUInt32LE(off) !== 0x02014b50) break;
+    const nameLen = buf.readUInt16LE(off + 28);
+    const extraLen = buf.readUInt16LE(off + 30);
+    const commentLen = buf.readUInt16LE(off + 32);
+    entries.push({
+      name: buf.toString('utf8', off + 46, off + 46 + nameLen),
+      bytes: buf.readUInt32LE(off + 24),
+      compressedBytes: buf.readUInt32LE(off + 20),
+    });
+    off += 46 + nameLen + extraLen + commentLen;
+  }
+  const groupsMap = new Map();
+  for (const e of entries) {
+    const group = e.name.includes('/') ? e.name.split('/')[0] : '(root)';
+    groupsMap.set(group, (groupsMap.get(group) ?? 0) + e.bytes);
+  }
+  return {
+    entries: entries.length,
+    totalUncompressedBytes: entries.reduce((s, e) => s + e.bytes, 0),
+    groups: [...groupsMap.entries()].map(([group, bytes]) => ({ group, bytes })).sort((a, b) => b.bytes - a.bytes),
+    topEntries: [...entries].sort((a, b) => b.bytes - a.bytes).slice(0, 20),
+  };
+}
+
+let analysis = null;
+if (opts.analyze) {
+  try {
+    const buf = readFileSync(opts.file);
+    analysis = buf.length >= 4 && buf.readUInt32LE(0) === 0x04034b50
+      ? analyzeZip(buf)
+      : { note: 'not a zip container; no entry breakdown available', entries: 0, totalUncompressedBytes: 0, groups: [], topEntries: [] };
+  } catch {
+    analysis = { note: 'could not read artifact for analysis', entries: 0, totalUncompressedBytes: 0, groups: [], topEntries: [] };
+  }
+}
+
 const report = {
   tool: 'size-report',
   status,
@@ -278,6 +359,7 @@ const report = {
   warnings,
   problems,
 };
+if (opts.analyze) report.analysis = analysis;
 
 if (opts.json) {
   process.stdout.write(JSON.stringify(report, null, 2) + '\n');
@@ -289,6 +371,14 @@ if (opts.json) {
   if (baseline) {
     console.log(`  baseline raw size:        ${mb(baseline.artifactSizeBytes)} (measured ${baseline.measuredAt ?? 'unknown'})`);
     console.log(`  delta vs baseline:        ${deltaPercent >= 0 ? '+' : ''}${deltaPercent.toFixed(1)}% (threshold ${threshold}%)`);
+  }
+  if (analysis && analysis.topEntries?.length) {
+    console.log('  largest entries (uncompressed):');
+    for (const e of analysis.topEntries.slice(0, 10)) console.log(`    ${mb(e.bytes).padStart(10)}  ${e.name}`);
+    console.log('  by top-level folder:');
+    for (const g of analysis.groups.slice(0, 6)) console.log(`    ${mb(g.bytes).padStart(10)}  ${g.group}/`);
+  } else if (analysis?.note) {
+    console.log(`  analyze: ${analysis.note}`);
   }
   for (const w of warnings) console.log(`  warning: ${w}`);
   for (const p of problems) console.error(`  FAIL: ${p}`);

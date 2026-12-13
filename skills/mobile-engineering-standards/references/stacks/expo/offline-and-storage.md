@@ -15,7 +15,7 @@ Universal rules: `../../core/networking-and-data.md` and
 ## Offline behavior
 
 - Design the offline state as a first-class screen state, not an error
-  toast: cached content renders, stale badges say when data was fetched,
+  toast: cached content renders, stale badges show the last refresh time,
   writes queue visibly.
 - Mutation queue: outbound writes persist in SQLite with idempotency keys,
   retry with backoff when connectivity returns, and surface conflicts to

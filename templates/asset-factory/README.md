@@ -6,8 +6,9 @@ Standards: `../../core/asset-management.md`. Pipeline guide:
 
 ## Adopt
 
-1. Copy this folder to `tools/asset-factory/` in the project. Nothing in
-   it ships inside the app.
+1. Run the factory through the `mes` CLI; nothing is copied into the
+   project and nothing in it ships inside the app. The sources in this
+   folder are the ones bundled into the CLI and skill.
 2. Write or generate a spec (`examples/spec.json` is the shape), generate
    outputs, and commit the manifest (`assets-manifest.json` at project
    root or wherever the team keeps it).
@@ -15,12 +16,11 @@ Standards: `../../core/asset-management.md`. Pipeline guide:
 
 ```bash
 # Generate (deterministic: same spec, same bytes)
-node tools/asset-factory/scripts/generate-assets.mjs specs.json \
-  --out src/assets --manifest-out assets-manifest.json
+mes assets-generate specs.json --out src/assets --manifest-out assets-manifest.json
 
 # Validate (exit 1 on violations; --json for CI artifacts)
-node tools/asset-factory/scripts/validate-assets.mjs assets-manifest.json --json
-node tools/asset-factory/scripts/validate-assets.mjs assets-manifest.json --scan src/assets
+mes assets assets-manifest.json --json
+mes assets assets-manifest.json --scan src/assets
 ```
 
 ## Contents

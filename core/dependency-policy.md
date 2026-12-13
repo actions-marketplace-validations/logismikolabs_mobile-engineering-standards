@@ -9,7 +9,7 @@ Answer in the PR (use the stack's PR template under `templates/`):
 1. What requirement does this satisfy?
 2. Can existing project capabilities (RN built-ins, Expo SDK modules)
    satisfy it?
-3. What lightweight alternatives were compared?
+3. Which lightweight alternatives does the comparison cover?
 4. Binary size impact: JS bundle delta and native `.so` delta (check the
    package's native footprint / transitive native deps).
 5. Runtime and maintenance implications.

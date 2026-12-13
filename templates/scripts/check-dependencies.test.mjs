@@ -52,3 +52,38 @@ test('unparseable manifest exits 3', () => {
   writeFileSync(join(dir, 'package.json'), '{broken');
   assert.equal(run(dir).status, 3);
 });
+
+function projectWithLockfile(pkg, packages) {
+  const dir = mkdtempSync(join(tmpdir(), 'check-deps-'));
+  writeFileSync(join(dir, 'package.json'), JSON.stringify(pkg, null, 2));
+  writeFileSync(join(dir, 'package-lock.json'), JSON.stringify({ lockfileVersion: 3, packages }));
+  return dir;
+}
+
+test('fails on strong copyleft license in lockfile unless allowed', () => {
+  const dir = projectWithLockfile(
+    { dependencies: { 'gpl-lib': '1.0.0' } },
+    { 'node_modules/gpl-lib': { version: '1.0.0', license: 'GPL-3.0-only' } },
+  );
+  const r = run(dir, ['--json']);
+  assert.equal(r.status, 1);
+  const report = JSON.parse(r.stdout);
+  assert.ok(report.errors.some((e) => e.includes('strong copyleft')));
+  assert.equal(report.licenses.strongCopyleft.length, 1);
+  assert.equal(run(dir, ['--allow-copyleft']).status, 0);
+});
+
+test('permissive licenses pass and weak copyleft warns without failing', () => {
+  const dir = projectWithLockfile(
+    { dependencies: { 'mit-lib': '1.0.0' } },
+    {
+      'node_modules/mit-lib': { version: '1.0.0', license: 'MIT' },
+      'node_modules/lgpl-lib': { version: '2.0.0', license: 'LGPL-2.1-only' },
+    },
+  );
+  const r = run(dir, ['--json']);
+  assert.equal(r.status, 0, r.stderr);
+  const report = JSON.parse(r.stdout);
+  assert.equal(report.licenses.weakCopyleftCount, 1);
+  assert.ok(report.warnings.some((w) => w.includes('weak-copyleft')));
+});

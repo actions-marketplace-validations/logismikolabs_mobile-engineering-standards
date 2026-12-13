@@ -17,7 +17,7 @@ SBOMs across releases.
 
 | Ecosystem | Command |
 |---|---|
-| npm (Expo, Capacitor, web) | `node scripts/sbom.mjs --lockfile package-lock.json --out sbom.cdx.json` (from `templates/scripts/sbom.mjs`), or a full CycloneDX npm plugin when you need features beyond the lockfile |
+| npm (Expo, Capacitor, web) | `mes sbom --lockfile package-lock.json --out sbom.cdx.json` (source: `templates/scripts/sbom.mjs`), or a full CycloneDX npm plugin when you need features beyond the lockfile |
 | Android (Gradle) | CycloneDX Gradle plugin (`org.cyclonedx.bom`) producing `build/reports/bom.json` in the release build |
 | iOS (SwiftPM) | `swift package generate-asset-manifest` is not an SBOM; use a scanner such as Syft against the built `.app`/IPA, or the CycloneDX Swift tooling your CI already trusts |
 | Flutter | Syft against the built AAB/IPA, or `flutter pub deps --json` converted by your scanner |

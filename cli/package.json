@@ -1,6 +1,6 @@
 {
-  "name": "@theawesomenayak/mes",
-  "version": "1.1.0",
+  "name": "@logismikolabs/mes",
+  "version": "0.1.0",
   "description": "MES Doctor: scan mobile apps against the Mobile Engineering Standards (size baselines, dependency policy, asset validation, SBOM).",
   "type": "module",
   "bin": {
@@ -28,16 +28,16 @@
     "cli"
   ],
   "license": "MIT",
-  "homepage": "https://theawesomenayak.github.io/mobile-engineering-standards/",
+  "homepage": "https://logismikolabs.github.io/mobile-engineering-standards/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/theawesomenayak/mobile-engineering-standards.git",
+    "url": "git+https://github.com/logismikolabs/mobile-engineering-standards.git",
     "directory": "cli"
   },
   "publishConfig": {
     "access": "public"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   }
 }

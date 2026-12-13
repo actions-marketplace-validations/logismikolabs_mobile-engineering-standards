@@ -100,6 +100,47 @@ test('secrets scan passes on clean code and ignores placeholders', () => {
   assert.equal(JSON.parse(r.stdout).checks.find((c) => c.name === 'secrets').status, 'passed');
 });
 
+test('permissions check warns on Android cleartext traffic', () => {
+  const dir = project();
+  writeFileSync(
+    join(dir, 'AndroidManifest.xml'),
+    '<manifest><application android:usesCleartextTraffic="true"><uses-permission android:name="android.permission.INTERNET"/></application></manifest>',
+  );
+  const r = run(dir, ['--json']);
+  assert.equal(r.status, 0, r.stderr);
+  const perm = JSON.parse(r.stdout).checks.find((c) => c.name === 'permissions');
+  assert.equal(perm.status, 'warned');
+  assert.match(perm.detail, /cleartext/);
+});
+
+test('permissions check warns on iOS arbitrary loads', () => {
+  const dir = project();
+  writeFileSync(
+    join(dir, 'Info.plist'),
+    '<plist><dict><key>NSAppTransportSecurity</key><dict><key>NSAllowsArbitraryLoads</key><true/></dict><key>NSCameraUsageDescription</key><string>scan</string></dict></plist>',
+  );
+  const r = run(dir, ['--json']);
+  assert.equal(r.status, 0, r.stderr);
+  const perm = JSON.parse(r.stdout).checks.find((c) => c.name === 'permissions');
+  assert.equal(perm.status, 'warned');
+  assert.match(perm.detail, /NSAllowsArbitraryLoads/);
+});
+
+test('permissions check warns on granular health and media-location permissions', () => {
+  const dir = project();
+  writeFileSync(
+    join(dir, 'AndroidManifest.xml'),
+    '<manifest><uses-permission android:name="android.permission.INTERNET"/><uses-permission android:name="android.permission.health.READ_HEART_RATE"/><uses-permission android:name="android.permission.ACCESS_MEDIA_LOCATION"/><uses-permission android:name="android.permission.POST_NOTIFICATIONS"/></manifest>',
+  );
+  const r = run(dir, ['--json']);
+  assert.equal(r.status, 0, r.stderr);
+  const perm = JSON.parse(r.stdout).checks.find((c) => c.name === 'permissions');
+  assert.equal(perm.status, 'warned');
+  assert.match(perm.detail, /health\.READ_HEART_RATE/);
+  assert.match(perm.detail, /ACCESS_MEDIA_LOCATION/);
+  assert.match(perm.detail, /POST_NOTIFICATIONS/);
+});
+
 test('permissions check warns on sensitive Android permissions without failing', () => {
   const dir = project();
   writeFileSync(
@@ -111,4 +152,66 @@ test('permissions check warns on sensitive Android permissions without failing',
   const perm = JSON.parse(r.stdout).checks.find((c) => c.name === 'permissions');
   assert.equal(perm.status, 'warned');
   assert.match(perm.detail, /CAMERA/);
+});
+
+test('permissions check warns on exported components without a permission guard', () => {
+  const dir = project();
+  writeFileSync(
+    join(dir, 'AndroidManifest.xml'),
+    '<manifest><application><activity android:name=".MainActivity" android:exported="true"/><activity android:name=".ShareActivity" android:exported="true" android:permission="com.example.SIGNATURE"/></application></manifest>',
+  );
+  const r = run(dir, ['--json']);
+  assert.equal(r.status, 0, r.stderr);
+  const perm = JSON.parse(r.stdout).checks.find((c) => c.name === 'permissions');
+  assert.equal(perm.status, 'warned');
+  assert.match(perm.detail, /1 exported component\(s\) without a permission guard/);
+});
+
+test('build check warns on minifyEnabled false and passes on true', () => {
+  const dir = project();
+  mkdirSync(join(dir, 'app'), { recursive: true });
+  writeFileSync(join(dir, 'app', 'build.gradle'), 'android { buildTypes { release { minifyEnabled false } } }');
+  let r = run(dir, ['--json']);
+  assert.equal(r.status, 0, r.stderr);
+  let build = JSON.parse(r.stdout).checks.find((c) => c.name === 'build');
+  assert.equal(build.status, 'warned');
+  assert.match(build.detail, /minifyEnabled false/);
+
+  writeFileSync(join(dir, 'app', 'build.gradle'), 'android { buildTypes { release { minifyEnabled true shrinkResources true } } }');
+  r = run(dir, ['--json']);
+  assert.equal(r.status, 0, r.stderr);
+  build = JSON.parse(r.stdout).checks.find((c) => c.name === 'build');
+  assert.equal(build.status, 'passed');
+});
+
+test('permissions check warns on allowBackup without rules and unverified deep links', () => {
+  const dir = project();
+  writeFileSync(
+    join(dir, 'AndroidManifest.xml'),
+    '<manifest><application android:allowBackup="true"><activity android:name=".MainActivity" android:exported="true"><intent-filter android:autoVerify="false"><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="https" android:host="example.com"/></intent-filter></activity></application></manifest>',
+  );
+  const r = run(dir, ['--json']);
+  assert.equal(r.status, 0, r.stderr);
+  const perm = JSON.parse(r.stdout).checks.find((c) => c.name === 'permissions');
+  assert.equal(perm.status, 'warned');
+  assert.match(perm.detail, /allowBackup without backup rules/);
+  assert.match(perm.detail, /without autoVerify/);
+});
+
+test('permissions check warns on WAKE_LOCK and iOS background modes', () => {
+  const dir = project();
+  writeFileSync(
+    join(dir, 'AndroidManifest.xml'),
+    '<manifest><uses-permission android:name="android.permission.WAKE_LOCK"/></manifest>',
+  );
+  writeFileSync(
+    join(dir, 'Info.plist'),
+    '<plist><dict><key>UIBackgroundModes</key><array><string>audio</string><string>location</string></array></dict></plist>',
+  );
+  const r = run(dir, ['--json']);
+  assert.equal(r.status, 0, r.stderr);
+  const perm = JSON.parse(r.stdout).checks.find((c) => c.name === 'permissions');
+  assert.equal(perm.status, 'warned');
+  assert.match(perm.detail, /WAKE_LOCK/);
+  assert.match(perm.detail, /background modes: audio, location/);
 });

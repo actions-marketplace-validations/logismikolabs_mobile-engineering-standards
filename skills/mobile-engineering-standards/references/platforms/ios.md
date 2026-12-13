@@ -11,7 +11,12 @@ Store and OS rules for iOS. Stack build details live in `stacks/`.
 - Build for the current iOS SDK and set the deployment target from device
   adoption data you can cite (App Store Connect analytics), not from a
   hardcoded version in this document. Apple drops old OS support on its
-  own schedule; review the minimum iOS version yearly.
+  own schedule; review the minimum iOS version yearly. Uploads must use
+  the Xcode and SDK combination App Store Connect currently requires
+  (Xcode 26 with the iOS 26 SDK, required since April 28, 2026) and
+  must target iOS 13 or later (required since
+  September 9, 2026). Check Apple's Upcoming Requirements page at
+  release time; the floor moves on Apple's schedule, not the app's.
 - The delivered artifact is an IPA. Apple applies app thinning (device
   specific assets, code thinning, on-demand resources) at delivery, so
   record three sizes per release, mirroring Android:
@@ -57,6 +62,9 @@ Store and OS rules for iOS. Stack build details live in `stacks/`.
 - Export compliance: answer the encryption questions honestly. Apps using
   only exempt encryption (HTTPS, standard ciphers) still complete the annual
   documentation step in App Store Connect.
+- Age ratings: keep responses to Apple's current age-rating questions
+  complete in App Store Connect. Unanswered questions interrupt update
+  submissions.
 
 ## Review traps that commonly delay approval
 
@@ -66,6 +74,8 @@ Store and OS rules for iOS. Stack build details live in `stacks/`.
   and services never do. Getting this backwards is the most common
   finance rejection.
 - Account creation requires account deletion inside the app.
+- Offering third-party sign-in (Google, Facebook, and similar)
+  requires offering Sign in with Apple as well.
 - Placeholder content, dead links, and demo data in review builds.
 - Background modes declared without justification (audio, location, fetch)
   are questioned; declare only what the app demonstrably uses.
@@ -83,6 +93,11 @@ Store and OS rules for iOS. Stack build details live in `stacks/`.
   restores without data loss.
 - Support Dynamic Type, VoiceOver, safe areas, and split view or landscape
   where the app claims to support them (see `core/accessibility.md`).
+- Standard components adopt the Liquid Glass appearance when built
+  with the iOS 26 SDK. Keep custom chrome on standard
+  components and materials where possible, preserve text contrast
+  over scrolling content behind translucent surfaces, and test every
+  screen's appearance at the current target before release.
 
 ## Quality signals after release
 

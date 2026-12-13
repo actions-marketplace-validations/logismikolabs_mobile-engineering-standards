@@ -3,7 +3,7 @@
 // Subcommands delegate to the bundled scripts in ../scripts (copies of
 // templates/scripts and templates/asset-factory/scripts, kept in sync by CI).
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, cpSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, cpSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -29,14 +29,17 @@ Usage:
   mes assets <manifest>       Validate an asset manifest (asset factory)
   mes assets-generate <spec>  Generate deterministic assets from a spec
   mes sbom [options]          Generate a CycloneDX SBOM from package-lock.json
-  mes skill install [opts]    Install the MES agent skill (default: ~/.agents/skills)
+  mes datasafety [options]    Draft Data Safety / privacy answers from declared permissions
+  mes init [opts]             Write a project quality-gates.json (tier simple|medium|custom)
+  mes skill install [opts]    Install the MES agent skill to the global agents location (~/.agents/skills)
+                              Flags: --target <dir> (testing/custom only) --force --dry-run
   mes --help                  Show this help
   mes --version               Show version
 
-Run "npx @theawesomenayak/mes doctor" without installing, or install globally
-("npm i -g @theawesomenayak/mes") and use "mes doctor" anywhere.
+Run "npx --package=<release tarball URL> mes doctor" without installing, or
+install the tarball globally ("npm install -g <tarball>") and use "mes doctor" anywhere.
 
-Doctor options (run "npx @theawesomenayak/mes doctor --help" via mes-check):
+Doctor options (run "mes doctor --help" via mes-check):
   --dir <path>              Project root to scan (default: cwd)
   --config <path>           Quality gates config (default: <dir>/quality-gates.json if present)
   --artifact <path>         Artifact to size-check (aab/apk/ipa/bundle/zip)
@@ -44,15 +47,66 @@ Doctor options (run "npx @theawesomenayak/mes doctor --help" via mes-check):
   --app-id <id>             App id for size baseline keys (monorepos)
   --links                   Also run the Markdown link check when bundled
   --project-check           Also run the project's npm run check
-  --skip <deps,assets,size,links,project,config>
+  --skip <deps,assets,size,secrets,permissions,build,expo,links,project,config>
   --json                    Machine-readable JSON summary
 
 Exit codes: 0 pass | 1 check/gate failed | 2 usage | 3 IO or parse error.`;
 
+function initProject(args) {
+  const TIER_BYTES = { simple: 15728640, medium: 26214400, custom: null };
+  let dir = '.';
+  let tier = 'simple';
+  let artifact = null;
+  let force = false;
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (a === '--dir') dir = args[++i];
+    else if (a === '--tier') tier = args[++i];
+    else if (a === '--artifact') artifact = args[++i];
+    else if (a === '--force') force = true;
+    else { console.error(`Unknown init option: ${a}\n\nUsage: mes init [--dir <path>] [--tier simple|medium|custom] [--artifact <path>] [--force]`); process.exit(2); }
+  }
+  if (!(tier in TIER_BYTES)) {
+    console.error(`Unknown tier: ${tier} (expected simple, medium, or custom)`);
+    process.exit(2);
+  }
+  const targetDir = resolve(dir);
+  const configPath = join(targetDir, 'quality-gates.json');
+  if (existsSync(configPath) && !force) {
+    console.error(`quality-gates.json already exists at ${configPath}\nRe-run with --force to overwrite it.`);
+    process.exit(1);
+  }
+  const config = {
+    size: {
+      growthThresholdPercent: 10,
+      tier,
+      maxStoreDeliveryBytes: TIER_BYTES[tier],
+      tiersMiB: { simple: 15, medium: 25, custom: null },
+    },
+    startup: { coldStartSecondsOnReferenceDevice: 2.5 },
+    quality: { criticalVulnerabilitiesAllowed: 0, highVulnerabilitiesAllowed: 0 },
+    exceptions: [],
+  };
+  mkdirSync(targetDir, { recursive: true });
+  writeFileSync(configPath, JSON.stringify(config, null, 2) + '\n');
+  console.log(`Wrote ${configPath} (tier: ${tier}). Adjust every number to your app, then run: mes doctor --dir ${targetDir}`);
+  if (artifact) {
+    const r = spawnSync(process.execPath, [
+      join(scriptsDir, 'size-report.mjs'),
+      resolve(targetDir, artifact),
+      '--baseline',
+      '--baseline-file', join(targetDir, 'size-baseline.json'),
+    ], { stdio: 'inherit' });
+    process.exit(r.status ?? 1);
+  }
+  console.log('Record a first baseline with: mes size <artifact> --baseline');
+  process.exit(0);
+}
+
 function installSkill(args) {
   const [sub, ...rest] = args;
   if (sub !== 'install') {
-    console.error(`Unknown skill subcommand: ${sub ?? '(none)'}\n\nInstall the MES agent skill:\n  mes skill install [--target <dir>] [--agents|--claude|--opencode|--project] [--force] [--dry-run]`);
+    console.error(`Unknown skill subcommand: ${sub ?? '(none)'}\n\nInstall the MES agent skill:\n  mes skill install [--target <dir>] [--force] [--dry-run]  (installs to ~/.agents/skills, the global agents skills location)`);
     process.exit(2);
   }
   let target = null;
@@ -61,13 +115,10 @@ function installSkill(args) {
   for (let i = 0; i < rest.length; i++) {
     const a = rest[i];
     if (a === '--target') target = rest[++i];
-    else if (a === '--agents') target = join(homedir(), '.agents', 'skills');
-    else if (a === '--claude') target = join(homedir(), '.claude', 'skills');
-    else if (a === '--opencode') target = join(homedir(), '.config', 'opencode', 'skills');
-    else if (a === '--project') target = join(process.cwd(), '.agents', 'skills');
     else if (a === '--force') force = true;
     else if (a === '--dry-run') dryRun = true;
-    else { console.error(`Unknown skill install option: ${a}`); process.exit(2); }
+    else { console.error(`Unknown skill install option: ${a}
+The skill installs to the global agents location (~/.agents/skills); --target is only for testing or custom setups.`); process.exit(2); }
   }
   if (!target) target = join(homedir(), '.agents', 'skills');
   const dest = join(resolve(target), 'mobile-engineering-standards');
@@ -98,6 +149,7 @@ const COMMANDS = {
   'assets-generate': 'generate-assets.mjs',
   generate: 'generate-assets.mjs',
   sbom: 'sbom.mjs',
+  datasafety: 'data-safety-draft.mjs',
 };
 
 const argv = process.argv.slice(2);
@@ -112,6 +164,7 @@ if (first === '--version' || first === '-v' || first === 'version') {
   process.exit(0);
 }
 
+if (first === 'init') initProject(argv.slice(1));
 if (first === 'skill') installSkill(argv.slice(1));
 
 const scriptName = COMMANDS[first];
@@ -122,7 +175,7 @@ if (!scriptName) {
 
 const scriptPath = join(scriptsDir, scriptName);
 if (!existsSync(scriptPath)) {
-  console.error(`Bundled script missing: ${scriptName} (package install is corrupted; reinstall @theawesomenayak/mes)`);
+  console.error(`Bundled script missing: ${scriptName} (package install is corrupted; reinstall @logismikolabs/mes)`);
   process.exit(3);
 }
 

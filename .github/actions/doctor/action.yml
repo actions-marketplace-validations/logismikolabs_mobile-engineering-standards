@@ -1,0 +1,42 @@
+name: "MES Doctor"
+description: "Scan a mobile app against the Mobile Engineering Standards: config, dependency policy, assets, size gates, secrets, permissions, and build hygiene."
+
+inputs:
+  dir:
+    description: "Project root to scan"
+    required: false
+    default: "."
+  artifact:
+    description: "Optional built artifact (aab/apk/ipa/bundle/zip) for the size gate"
+    required: false
+    default: ""
+  store-size-bytes:
+    description: "Measured store delivery size in bytes for the size gate"
+    required: false
+    default: ""
+  version:
+    description: "Standards release tag whose tarball provides the mes CLI"
+    required: false
+    default: "v0.1.0"
+  extra-args:
+    description: "Extra arguments passed to mes doctor (for example --project-check)"
+    required: false
+    default: ""
+
+runs:
+  using: "composite"
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+      with:
+        node-version: "26"
+    - name: Run MES doctor
+      shell: bash
+      run: |
+        ARGS=(doctor --dir "${{ inputs.dir }}")
+        if [ -n "${{ inputs.artifact }}" ]; then ARGS+=(--artifact "${{ inputs.artifact }}"); fi
+        if [ -n "${{ inputs.store-size-bytes }}" ]; then ARGS+=(--store-size-bytes "${{ inputs.store-size-bytes }}"); fi
+        if [ -n "${{ inputs.extra-args }}" ]; then
+          read -r -a EXTRA <<< "${{ inputs.extra-args }}"
+          ARGS+=("${EXTRA[@]}")
+        fi
+        npx -y --package="https://github.com/logismikolabs/mobile-engineering-standards/releases/download/${{ inputs.version }}/logismikolabs-mes-${{ inputs.version }}.tgz" mes "${ARGS[@]}"

@@ -23,8 +23,8 @@ Status: piloted track.
   Modules) unless a critical production dependency is incompatible; record
   the incompatibility and its review date when opting out.
 - Native modules should use codegen specs (Turbo Modules) for typed,
-  synchronous-capable bridges. Legacy bridge modules are a migration
-  debt item, listed in the project README.
+  synchronous-capable bridges. Bridge modules outside codegen specs are
+  migration debt, listed in the project README.
 - Verify New Architecture on both platforms in development and preview
   builds before production; interop layer behavior can mask missing
   native implementations until runtime.

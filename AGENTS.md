@@ -1,4 +1,4 @@
-# Mobile Application Engineering Standards (condensed core, copy per project)
+# Mobile Application Engineering Standards (condensed core)
 
 You are building production-grade mobile apps (Android and/or iOS) in one
 of the supported stacks. Objectives, in priority order: minimize delivered
@@ -7,7 +7,7 @@ keep architecture modular, deliver reliable, secure, accessible UX on
 low-end reference devices.
 
 Full detail lives in the `mobile-engineering-standards` repo
-(https://github.com/theawesomenayak/mobile-engineering-standards). Paths
+(https://github.com/logismikolabs/mobile-engineering-standards). Paths
 below are relative to that repo; read the linked doc there before
 implementing in that area. If the repo is not available, follow these
 condensed rules and flag the gap.
@@ -23,9 +23,12 @@ In the project README, declare:
   (iOS)
 - Build pipeline and crash reporting choice
 
-Then copy this file plus the matching platform and stack files into the
-project. Stack files marked draft state targets to verify on first
-adoption, never measured results.
+Adoption is install-and-pin, never file copying: install the
+`mobile-engineering-standards` skill (`mes skill install`, global
+agents location) or run the `mes doctor` CLI from the pinned release,
+and record the standards version in the project README. Stack files
+marked draft state targets to verify on first adoption, never measured
+results.
 
 ## Mandatory rules
 
@@ -95,22 +98,26 @@ adoption, never measured results.
 
 ## Adopting updated standards in a project
 
-Individual app repositories consume these standards by copy, with a pin:
+Individual app repositories consume these standards by install, with a
+pin. No standards files are copied into the project:
 
-1. Copy `AGENTS.md` plus the declared platform and stack files into the
-   project (for example under `docs/standards/`). Do not edit the copies
-   locally; project specifics belong in the project README.
+1. Install the skill once per developer (`mes skill install` from the
+   pinned release tarball, global agents location), or run `mes doctor`
+   from that same tarball. Project specifics belong in the project
+   README, never in standards files.
 2. Record the standards source and version in the project README:
-   repository URL plus the tag or commit SHA copied from.
+   repository URL plus the release tag the doctor and skill come from.
+   CI pins the same release tarball URL.
 3. The size baseline file (`size-baseline.json`) and quality gates file
-   (`quality-gates.json`) live in the project and are never overwritten
-   by a standards update.
-4. To adopt a newer standards release, diff the incoming files against
-   the copies, review like any dependency upgrade, run the full check
-   command and size gate, then update the recorded pin in the same PR.
-5. Stack detail folders (for Expo, `stacks/expo/`) are copied the same
-   way when the project adopts them; the selector in this file declares
-   which subset applies.
+   (`quality-gates.json`) live in the project and are never touched by a
+   standards update: they are project data, not standards files.
+4. To adopt a newer standards release, treat it like any dependency
+   upgrade: bump the recorded pin and the CI tarball URL in one PR, run
+   the full check command, doctor scan, and size gate, and review any
+   new findings before merging.
+5. The selector above declares which platform and stack subset applies;
+   the installed skill reads only those tracks, including stack detail
+   folders (for Expo, `stacks/expo/`), from its bundled references.
 
 ## Decision process for new libraries or architecture
 

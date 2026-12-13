@@ -16,7 +16,7 @@
         "width": 512,
         "height": 256
       },
-      "generatedAt": "2026-12-11T07:56:55.825Z",
+      "generatedAt": "2026-12-12T07:04:40.324Z",
       "outputBytes": 4592
     },
     {
@@ -29,13 +29,13 @@
         "source": "spec.json"
       },
       "license": "Project original (example)",
-      "maxBytes": 722,
+      "maxBytes": 362,
       "expected": {
         "width": 24,
         "height": 24
       },
-      "generatedAt": "2026-12-11T07:56:55.800Z",
-      "outputBytes": 361
+      "generatedAt": "2026-12-12T07:04:40.303Z",
+      "outputBytes": 181
     }
   ]
 }

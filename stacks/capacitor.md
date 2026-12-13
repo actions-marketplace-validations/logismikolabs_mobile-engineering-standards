@@ -2,9 +2,9 @@
 
 Status: **piloted** (size budgets verified on Universal TV Remote 1.1.8;
 see the [pilot record](capacitor-pilot.md). Reference-device cold start
-verification is still pending.
+verification is pending.
 
-Size budgets below were verified against that pilot. Treat startup
+Size budgets below rest on that pilot's measurements. Treat startup
 numbers as unmeasured until a baseline release confirms them on the
 reference devices.
 
@@ -41,6 +41,11 @@ folder alone understates what ships.
 - Plugins: prefer official Capacitor plugins; for community plugins check
   maintenance status, native binary footprint, and permission demands
   before adding. Two plugins doing the same job is a defect.
+- Stay on the current Capacitor major line (Capacitor 9 at the time of
+  writing). Cordova compatibility is optional in current majors and is
+  added only when a Cordova plugin requires it, so treat every Cordova
+  plugin as a native dependency with its own size and maintenance cost,
+  and remove it when a Capacitor-native equivalent exists.
 
 ## WebView performance
 

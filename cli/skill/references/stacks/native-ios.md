@@ -14,8 +14,8 @@ Universal budgets: `core/performance-principles.md`.
 - Swift with strict concurrency checking on; treat sendable violations and
   data race warnings as build errors in CI where practical.
 - SwiftUI first for new UI; UIKit interop only where SwiftUI has a real
-  gap. One navigation model per app (`NavigationStack` based), no mixed
-  legacy hierarchies without a migration plan.
+  gap. One navigation model per app (`NavigationStack` based); mixing
+  navigation models requires a migration plan.
 - Xcode workspace discipline: schemes named for what they build
   (Debug, Release, TestFlight), build settings shared through xcconfig
   files instead of per target drift.

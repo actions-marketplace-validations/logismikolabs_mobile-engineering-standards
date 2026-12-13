@@ -85,7 +85,7 @@ function encodePng(pixels, w, h) {
 function rasterize({ width: w, height: h, background, foreground, shape, seed }) {
   const bg = rgb(background), fg = rgb(foreground);
   const rand = rng(seed ?? 1);
-  const circles = Array.from({ length: 5 }, () => ({ x: rand() * w, y: rand() * h, r: (0.05 + rand() * 0.2) * Math.min(w, h) }));
+  const disc = { x: (w - 1) / 2, y: (h - 1) / 2, r: Math.min(w, h) * 0.35 };
   const bars = [];
   { let x = 0; while (x < w) { const bw = 2 + Math.floor(rand() * Math.max(2, w / 8)); bars.push([x, x + bw]); x += bw + 2; } }
   const px = Buffer.alloc(w * h * 4);
@@ -101,7 +101,7 @@ function rasterize({ width: w, height: h, background, foreground, shape, seed })
       } else if (shape === 'bars') {
         if (bars.some(([a, b]) => x >= a && x < b)) c = fg;
       } else if (shape === 'circle') {
-        if (circles.some((ci) => (x - ci.x) ** 2 + (y - ci.y) ** 2 <= ci.r * ci.r)) c = fg;
+        if ((x - disc.x) ** 2 + (y - disc.y) ** 2 <= disc.r * disc.r) c = fg;
       }
       const o = (y * w + x) * 4;
       px[o] = c[0]; px[o + 1] = c[1]; px[o + 2] = c[2]; px[o + 3] = 255;
@@ -117,10 +117,7 @@ function renderSvg({ width: w, height: h, background, foreground, shape, seed })
     let x = 0;
     while (x < w) { const bw = Math.max(2, Math.round(2 + rand() * Math.max(2, w / 8))); body += `<rect x="${x}" y="0" width="${bw}" height="${h}" fill="${foreground}"/>`; x += bw + 2; }
   } else if (shape === 'circle') {
-    for (let i = 0; i < 5; i++) {
-      const cx = Math.round(rand() * w), cy = Math.round(rand() * h), r = Math.round((0.05 + rand() * 0.2) * Math.min(w, h));
-      body += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${foreground}"/>`;
-    }
+    body += `<circle cx="${w / 2}" cy="${h / 2}" r="${Math.round(Math.min(w, h) * 0.35)}" fill="${foreground}"/>`;
   } else if (shape === 'checker') {
     const cell = Math.max(4, Math.floor(Math.min(w, h) / 8));
     for (let y = 0; y < h; y += cell) for (let x = 0; x < w; x += cell) {

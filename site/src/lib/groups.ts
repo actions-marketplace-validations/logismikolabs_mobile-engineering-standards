@@ -1,6 +1,6 @@
 export const STACK_STATUS: Record<string, 'Piloted' | 'Draft'> = {
   'stacks/expo-react-native': 'Piloted',
-  'stacks/capacitor': 'Draft',
+  'stacks/capacitor': 'Piloted',
   'stacks/native-android': 'Draft',
   'stacks/native-ios': 'Draft',
   'stacks/flutter': 'Draft',
@@ -44,7 +44,7 @@ export const GUIDE_GROUPS: Record<string, GuideGroup> = {
 
 export const STACK_DESCRIPTORS: Record<string, string> = {
   'stacks/expo-react-native': 'Both stores from one TypeScript codebase. Best when the team builds in React and needs store builds plus over-the-air fixes.',
-  'stacks/capacitor': 'Ships an existing web app inside native shells. Best when the web codebase is the product and store presence is the goal.',
+  'stacks/capacitor': 'Ships an existing web app inside native shells. Best when the web codebase is the product and store presence is the goal. Size budgets piloted on a shipped app; startup verification pending.',
   'stacks/native-android': 'Kotlin and Jetpack Compose for Android only. Best for platform-deep features and the smallest runtime footprint.',
   'stacks/native-ios': 'Swift and SwiftUI for iOS only. Best when the Apple platform experience is the product.',
   'stacks/flutter': 'One Dart codebase drawing its own UI on both stores. Best when identical custom design matters more than platform-native look.',
@@ -61,6 +61,9 @@ export const DOC_ORDER: string[] = [
   'core/networking-and-data',
   'core/security',
   'core/accessibility',
+  'core/localization',
+  'core/observability',
+  'core/games',
   'core/testing',
   'core/glossary',
   'platforms/android',
@@ -85,6 +88,7 @@ export const DOC_ORDER: string[] = [
   'tooling/sbom',
   'tooling/asset-pipeline',
   'tooling/reference',
+  'release/requirements-calendar',
   'release/release-checklist',
   'templates/index',
   'agents',

@@ -22,7 +22,7 @@ standards all you like, attack the idea with evidence, never the person.
 ## Enforcement
 
 Report unacceptable behavior privately to the maintainer via
-[GitHub](https://github.com/theawesomenayak) (direct message or a private
+[GitHub](https://github.com/logismikolabs) (direct message or a private
 vulnerability report if sensitive). Reports are reviewed confidentially;
 the maintainer may remove comments, close threads, or block contributors
 who violate this code.

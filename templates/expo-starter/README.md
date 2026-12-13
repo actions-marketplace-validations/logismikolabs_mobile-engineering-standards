@@ -6,7 +6,7 @@ centralized networking, structured logging, shared UI states, tests, CI
 gates, and size reporting.
 No state-management, UI kit, networking, or animation libraries by default.
 
-Version baseline was taken from the current `expo-template-blank-typescript`
+Version baseline: the current `expo-template-blank-typescript`
 release metadata (Expo SDK 58 line: Expo ~58.1.2, React 19.3.0,
 React Native 0.88.2, TypeScript ~6.0.3). Expo moves fast; the adoption
 steps below re-pin everything against the installed SDK before first use.
@@ -25,19 +25,14 @@ or an EAS macOS builder.
    cd my-app
    ```
 
-2. **Overlay this starter** (safe to copy over; it replaces the template
-   `app/`, config, and adds `src/`):
-
-   ```bash
-   cp -R /path/to/standards/templates/expo-starter/. .
-   git checkout -- package.json 2>/dev/null || true
-   ```
-
-   Then merge the starter `package.json` dependencies and scripts into
-   the generated one. The generated template versions win on conflict:
-   they were pinned by `create-expo-app` for the installed SDK. Delete
-   the generated static `app.json`: `app.config.ts` is the single config
-   source, and Expo Doctor fails projects that carry both.
+2. **Apply this starter** (its `app/`, config, and `src/` replace the
+   generated template defaults; the starter is a reference
+   implementation, and using the standards themselves never requires
+   it). Then merge the starter `package.json` dependencies and scripts
+   into the generated one. The generated template versions win on
+   conflict: `create-expo-app` pins them for the installed SDK. Delete the generated static `app.json`: `app.config.ts` is the
+   single config source, and Expo Doctor fails projects that carry
+   both.
 
 3. **Pin compatible native packages** (this resolves peer requirements
    such as screens, safe-area, linking, and the update runtime):

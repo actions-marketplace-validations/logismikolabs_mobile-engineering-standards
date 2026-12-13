@@ -172,13 +172,13 @@ test('multiple applications share one baseline file without collisions', () => {
   assert.equal(s.run([b, '--check', '--app-id', 'app-two']).code, 0);
 });
 
-test('legacy v1 baseline migrates and still gates', () => {
+test('v1 baseline migrates and still gates', () => {
   const s = sandbox();
   const a = s.artifact('app.aab', 100000);
   writeFileSync(join(s.dir, 'size-baseline.json'), JSON.stringify({ file: 'app.aab', bytes: 100000, mb: 0.1, recordedAt: '2024-01-01T00:00:00Z' }));
   let r = s.run([a, '--check'], true);
   assert.equal(r.code, 0);
-  assert.ok(r.json.warnings.some((w) => w.includes('Legacy v1')));
+  assert.ok(r.json.warnings.some((w) => w.includes('v1 baseline migrated')));
   s.artifact('app.aab', 130000);
   r = s.run([a, '--check']);
   assert.equal(r.code, 1);
@@ -212,4 +212,71 @@ test('usage errors exit 2; help exits 0', () => {
   assert.equal(s.run([a, '--bogus']).code, 2);
   assert.equal(s.run([a, '--threshold', 'abc']).code, 2);
   assert.equal(s.run(['--help']).code, 0);
+});
+
+// Minimal stored-entry zip writer for --analyze fixtures (central directory only matters).
+function zipBuffer(entries) {
+  const locals = [];
+  const centrals = [];
+  let offset = 0;
+  for (const { name, data } of entries) {
+    const nameBuf = Buffer.from(name, 'utf8');
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(0x04034b50, 0);
+    local.writeUInt16LE(20, 4);
+    local.writeUInt16LE(0, 6);
+    local.writeUInt16LE(0, 8);
+    local.writeUInt32LE(0, 14);
+    local.writeUInt32LE(data.length, 18);
+    local.writeUInt32LE(data.length, 22);
+    local.writeUInt16LE(nameBuf.length, 26);
+    locals.push(local, nameBuf, data);
+    const central = Buffer.alloc(46);
+    central.writeUInt32LE(0x02014b50, 0);
+    central.writeUInt16LE(20, 4);
+    central.writeUInt16LE(20, 6);
+    central.writeUInt16LE(0, 8);
+    central.writeUInt16LE(0, 10);
+    central.writeUInt32LE(0, 16);
+    central.writeUInt32LE(data.length, 20);
+    central.writeUInt32LE(data.length, 24);
+    central.writeUInt16LE(nameBuf.length, 28);
+    central.writeUInt32LE(offset, 42);
+    centrals.push(Buffer.concat([central, nameBuf]));
+    offset += 30 + nameBuf.length + data.length;
+  }
+  const centralDir = Buffer.concat(centrals);
+  const eocd = Buffer.alloc(22);
+  eocd.writeUInt32LE(0x06054b50, 0);
+  eocd.writeUInt16LE(entries.length, 8);
+  eocd.writeUInt16LE(entries.length, 10);
+  eocd.writeUInt32LE(centralDir.length, 12);
+  eocd.writeUInt32LE(offset, 16);
+  return Buffer.concat([...locals, centralDir, eocd]);
+}
+
+test('--analyze lists largest zip entries and folder totals', () => {
+  const s = sandbox();
+  const p = join(s.dir, 'app.aab');
+  writeFileSync(p, zipBuffer([
+    { name: 'dex/classes.dex', data: Buffer.alloc(5000, 1) },
+    { name: 'assets/big.png', data: Buffer.alloc(3000, 2) },
+    { name: 'assets/small.png', data: Buffer.alloc(100, 3) },
+    { name: 'lib/arm64.so', data: Buffer.alloc(9000, 4) },
+  ]));
+  const r = s.run([p, '--analyze'], true);
+  assert.equal(r.code, 0, r.stderr);
+  assert.equal(r.json.analysis.entries, 4);
+  assert.equal(r.json.analysis.totalUncompressedBytes, 17100);
+  assert.equal(r.json.analysis.topEntries[0].name, 'lib/arm64.so');
+  assert.deepEqual(r.json.analysis.groups.map((g) => g.group), ['lib', 'dex', 'assets']);
+  assert.equal(r.json.analysis.groups.find((g) => g.group === 'assets').bytes, 3100);
+});
+
+test('--analyze on a non-zip artifact reports no breakdown instead of failing', () => {
+  const s = sandbox();
+  const a = s.artifact('bundle.js', 1000);
+  const r = s.run([a, '--analyze'], true);
+  assert.equal(r.code, 0, r.stderr);
+  assert.match(r.json.analysis.note, /not a zip container/);
 });

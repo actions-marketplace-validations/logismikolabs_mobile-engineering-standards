@@ -1,0 +1,93 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { GUIDE_GROUPS, DOC_ORDER } from '../lib/groups';
+
+const base = (import.meta.env.BASE_URL || '').replace(/\/$/, '');
+const u = (p: string) => `${base}/${p.replace(/^\//, '')}`;
+
+const all = await getCollection('docs');
+const byId = new Map(all.map((e) => [e.id, e]));
+const pathway = DOC_ORDER.map((id) => byId.get(id)).filter(Boolean).slice(0, 12);
+---
+
+<BaseLayout
+  title="Overview"
+  description="What the Mobile Engineering Standards are, how the documentation is organized, the recommended reading order, and how maturity labels keep draft targets separate from measured results."
+  type="website"
+>
+  <div class="wrap page-pad wrap-narrow">
+    <h1 class="page-title">Overview</h1>
+    <p class="page-intro mb-2">
+      The Mobile Engineering Standards are measurable production rules for
+      Android and iOS apps: universal budgets for delivery size, cold start,
+      and frame rate; store and operating system rules per platform; five
+      stack tracks; and tooling that turns the budgets into gates. This page
+      is the map. The <a href={u('quickstart/')}>quick start</a> is the
+      fifteen minute path from zero to a project with the doctor wired in.
+    </p>
+
+    <h2 class="step-heading">How the documentation is organized</h2>
+    <ul>
+      {Object.entries(GUIDE_GROUPS).map(([key, meta]) => (
+        <li>
+          <a href={u(`guides/${key}/`)}>{meta.title}</a>: {meta.description}
+        </li>
+      ))}
+    </ul>
+    <p>
+      Each standard lives in exactly one place. Core rules apply to every
+      stack, platform files hold store and operating system requirements,
+      and stack files hold framework specifics. Budgets are engineering
+      targets measured on named reference devices; store requirements sit
+      beside them in the platform docs and are never mixed into the budget
+      numbers.
+    </p>
+
+    <h2 class="step-heading">Suggested reading order</h2>
+    <p>
+      New readers start with budgets and measurement, then architecture,
+      dependencies, assets, data, security, accessibility, and testing.
+      Platform and stack tracks follow, with reference material last.
+    </p>
+    <ol>
+      {pathway.map((entry) => (
+        <li><a href={u(`docs/${entry.id}/`)}>{entry.data.title}</a></li>
+      ))}
+    </ol>
+
+    <h2 class="step-heading">Declare your profile first</h2>
+    <p>
+      Adoption starts with a selector recorded in your project README:
+      platforms, stack, size tier, and reference devices (Galaxy A15 class
+      on Android, iPhone 12 on iOS), plus the standards version you pin.
+      The <a href={u('docs/agents/')}>agent ruleset</a> defines the
+      selector, and the installed skill reads only the tracks it selects.
+    </p>
+
+    <h2 class="step-heading">Maturity labels, stated plainly</h2>
+    <p>
+      Every stack track carries a status. <strong>Piloted</strong> means
+      the budgets are verified on a shipped project. <strong>Draft</strong>
+      means targets are written and waiting for a first pilot to confirm
+      them, and draft numbers are never presented as measured results.
+      Raw artifact size, store delivery size, and installed size are
+      recorded as three different numbers, always labeled.
+    </p>
+
+    <h2 class="step-heading">Enforcement, not advice</h2>
+    <p>
+      The <a href={u('guides/tooling/')}>tooling</a> turns the standards
+      into checks: the doctor CLI scans configuration, dependency policy,
+      assets, size gates, committed secrets, and permissions; size
+      baselines gate growth in CI; dependency audits, SBOM generation, and
+      an asset factory cover supply chain and media. Missing optional
+      inputs report as skipped, never as passed.
+    </p>
+
+    <p>
+      Ready to adopt? Follow the <a href={u('quickstart/')}>quick start</a>:
+      install the skill, run the doctor, record a baseline, pin in CI.
+    </p>
+  </div>
+</BaseLayout>

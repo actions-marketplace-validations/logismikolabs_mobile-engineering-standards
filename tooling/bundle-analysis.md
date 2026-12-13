@@ -39,11 +39,11 @@ bundle, or asset bundle) is the gate. It fails the build on growth:
 ```bash
 # Record a baseline explicitly (known-good release artifact), keyed by
 # app id + platform + artifact type inside one size-baseline.json:
-node scripts/size-report.mjs app.aab --baseline --app-id myapp \
+mes size app.aab --baseline --app-id myapp \
   --version 1.2.0 --build-number 42 --profile production
 
 # CI gate with machine-readable output:
-node scripts/size-report.mjs app.aab --check --json --strict \
+mes size app.aab --check --json --strict \
   --threshold 10 --app-id myapp > size-report.json
 ```
 
@@ -63,7 +63,7 @@ Key facts:
   `--max-store-bytes`.
 - Exit codes: 0 ok, 1 gate failure (growth, budget, missing baseline in
   strict or check mode), 2 usage or validation error, 3 IO or corrupt
-  baseline. Legacy v1 single-entry baseline files migrate automatically.
+  baseline. V1 single-entry baseline files migrate automatically.
 - Tests: `node --test templates/scripts/size-report.test.mjs` covers
   creation, comparison, threshold changes, per-type independence,
   missing and corrupt baselines, platform mismatch, and multi-app keys.

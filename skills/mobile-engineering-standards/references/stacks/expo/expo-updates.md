@@ -21,7 +21,7 @@ you have. Used casually it ships crashes to every user at once.
 
 **Never deliver a JavaScript update that is incompatible with the
 installed native runtime.** Symptoms range from silent feature breakage
-to instant crashes on launch, and the update channel will happily keep
+to instant crashes on launch, and the update channel keeps
 offering the bad bundle until rollback.
 
 ## Channels and branches

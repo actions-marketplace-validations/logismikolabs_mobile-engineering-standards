@@ -52,7 +52,7 @@ const index = entries.map((e) => ({
       </div>
       <p id="search-status" class="search-status" role="status" aria-live="polite"></p>
       <p id="pill-gloss" class="pill-gloss-note" hidden>
-        Pills mark stack maturity: <strong>Piloted</strong> means budgets were verified on a shipped
+        Pills mark stack maturity: <strong>Piloted</strong> means budgets are verified on a shipped
         project; <strong>Draft</strong> means targets awaiting a first pilot.
       </p>
       <div id="search-results" class="search-results"></div>
@@ -192,7 +192,7 @@ const index = entries.map((e) => ({
       for (const { d } of hits) results.appendChild(card(d, terms));
       if (!hits.length) {
         const p = document.createElement('p');
-        p.style.color = 'var(--slate)';
+        p.style.color = 'var(--color-slate)';
         p.textContent = 'No pages match your search. Try fewer words, or one distinctive term such as the budget value or a platform name.';
         results.appendChild(p);
       }

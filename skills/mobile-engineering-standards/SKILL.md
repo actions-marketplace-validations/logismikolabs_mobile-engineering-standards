@@ -1,7 +1,7 @@
 ---
 name: mobile-engineering-standards
 description: "Audit, build, and release mobile apps against the Mobile Engineering Standards (MES): small store-delivered size (15 MB simple / 25 MB medium budgets), fast cold start on reference devices (Galaxy A15 class, iPhone 12), dependency policy, secrets and permission audits, asset pipeline, and store release gates for Expo/React Native, Capacitor, native Android, native iOS, and Flutter on Android and iOS. Use this skill whenever the user asks to audit or doctor a mobile app, check why an app is too big or failing store review, pick a mobile stack, plan an Expo SDK upgrade or EAS Update, evaluate a new dependency or native module, prepare a Play/App Store release, scan for committed secrets or excess permissions, record size baselines, or asks whether an app meets production standards, even if they never mention MES by name."
-compatibility: Node 18+ for the bundled doctor scripts. No network needed for local checks. Expo Doctor and native builds need the host project's own tooling.
+compatibility: Node 22+ for the bundled doctor scripts. No network needed for local checks. Expo Doctor and native builds need the host project's own tooling.
 ---
 
 # Mobile Engineering Standards
@@ -10,7 +10,7 @@ Apply this repository's production standards to a mobile app: detect its
 platform and stack, read only the references that branch needs, run the
 bundled doctor scan, then fix findings in priority order and prove the
 fixes with reruns. Report evidence, never vibes: every claim names the
-command that produced it or the file it was read from.
+command that produced it or the file it is read from.
 
 ## Step 1: Detect platform and stack
 
@@ -62,7 +62,7 @@ line but must not introduce a second number.
 ## Step 3: Run the doctor scan
 
 Bundled scripts live in this skill's `scripts/` folder and run anywhere
-Node 18+ runs. Run the scan only against a real project directory. For
+Node 22+ runs. Run the scan only against a real project directory. For
 advisory questions with no project yet (stack choice, planning), skip the
 scan, say the app is not measurable yet, and name the evidence a pilot
 would produce instead of scanning an empty folder. From the app root
@@ -89,7 +89,7 @@ name only.
 ## Step 4: Fix in priority order
 
 1. **Secrets and store blockers first.** Remove committed credentials
-   (rotate them; deleting the line is not enough if it was committed),
+   (rotate the credential; deleting the line does not remove it from history),
    trim permissions to the justified minimum, fix signing/privacy/target
    API blockers from the platform file.
 2. **Dependency policy.** Remove floating specs and duplicates, commit

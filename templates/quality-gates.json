@@ -1,5 +1,5 @@
 {
-  "$comment": "Example project quality-gate declaration. Copy to the project root (for example quality-gates.json), adjust every number to the declared tier, and wire numeric budgets into CI (see tooling/ci-gates.md). Universal budgets live in core/performance-principles.md; numbers here are per-app declarations, including justified exceptions with review dates.",
+  "$comment": "Project quality-gate declaration written by mes init. Adjust every number to the declared tier and wire numeric budgets into CI (see tooling/ci-gates.md). Schema: templates/quality-gates.schema.json. Universal budgets live in core/performance-principles.md; numbers here are per-app declarations, including justified exceptions with review dates.",
   "size": {
     "growthThresholdPercent": 10,
     "tier": "simple",

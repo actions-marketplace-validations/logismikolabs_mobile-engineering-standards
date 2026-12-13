@@ -11,7 +11,8 @@ Universal budgets: `core/performance-principles.md`.
 
 ## Project setup
 
-- Latest stable Flutter SDK; `flutter analyze` with a strict
+- Latest stable Flutter SDK (3.50 line with Dart 3.14 at the time of
+  writing), pinned exactly in CI; `flutter analyze` with a strict
   `analysis_options.yaml` (lints treated as errors in CI where practical).
 - One state approach per app, chosen for the team size: ValueNotifier or
   Riverpod for most apps, Bloc only when the team already runs it. No
@@ -37,6 +38,9 @@ Universal budgets: `core/performance-principles.md`.
 - Measure delivered size per `platforms/android.md` (Play delivery size)
   and `platforms/ios.md` (App Store download size) with
   `templates/scripts/size-report.mjs`.
+- Verify every plugin's native libraries are 16 KB page size compatible
+  before release; a single unaligned `.so` holds the whole app out of
+  Play submission.
 
 ## Rendering and animation
 

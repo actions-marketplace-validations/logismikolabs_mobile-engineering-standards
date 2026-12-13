@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "runs": [
+    {
+      "id": "example-not-a-measurement",
+      "date": "YYYY-MM-DD",
+      "standardsVersion": "v0.1.0",
+      "stack": "expo-react-native",
+      "frameworkVersions": { "expo": "58.x", "reactNative": "0.88.x" },
+      "device": "Galaxy A15 class",
+      "osBuild": "record the exact build",
+      "measurements": {
+        "coldStartMsMedian": null,
+        "coldStartMsP75": null,
+        "scrollDroppedFramesPercent": null,
+        "artifact": { "file": "app.aab", "rawBytes": null, "storeDeliveryBytesEstimate": null, "storeDeliveryMethod": "bundletool split estimate" },
+        "installedBytes": null
+      },
+      "commands": ["record the exact measurement commands used"]
+    }
+  ]
+}

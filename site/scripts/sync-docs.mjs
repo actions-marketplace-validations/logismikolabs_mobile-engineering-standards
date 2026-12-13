@@ -15,7 +15,7 @@ const siteRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repoRoot = resolve(siteRoot, '..');
 const outRoot = join(siteRoot, 'src', 'content', 'docs');
 const BASE = '/mobile-engineering-standards';
-const REPO_BLOB = 'https://github.com/theawesomenayak/mobile-engineering-standards/blob/main';
+const REPO_BLOB = 'https://github.com/logismikolabs/mobile-engineering-standards/blob/main';
 
 const SOURCE_DIRS = ['core', 'platforms', 'stacks', 'tooling', 'release'];
 const EXTRA_FILES = [

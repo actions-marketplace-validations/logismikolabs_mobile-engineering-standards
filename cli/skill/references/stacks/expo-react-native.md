@@ -2,7 +2,7 @@
 
 Status: **piloted**.
 
-This is the original track the standards were measured against
+This track carries the measured baseline for the universal budgets
 (production AAB baselines, Galaxy A15 testing).
 
 Platform rules: `platforms/android.md`, `platforms/ios.md`.

@@ -1,8 +1,9 @@
 # Capacitor Pilot Record: Universal TV Remote
 
-Status evidence for the Capacitor track's piloted label. This pilot
-measured size budgets on a real shipped Capacitor app. Reference-device
-cold start verification is still pending; see Limitations.
+Evidence for the Capacitor track's piloted (size) status, measured on
+Universal TV Remote, a shipped Capacitor app (version 1.1.8, evidence
+date 2026-12-11). Reference-device cold-start verification is pending;
+see Limitations.
 
 ## Pilot subject
 
@@ -10,28 +11,29 @@ cold start verification is still pending; see Limitations.
 - Version: 1.1.8 (versionCode 10)
 - Source commit: `d514af6b406715b28de46cc4ecabda20f90f1de4`
 - Form: local static web app in the Capacitor shell (no remote URL),
-  Android only in this pilot. iOS was not built (no macOS builder or
-  signing in this environment).
+  Android only; no iOS build exists in this record (no macOS builder
+  or signing in the measurement environment).
 - Measurement date: 2026-12-11
 
 ## Method
 
-1. Production Android bundle and APK built from the app's own Gradle
-   project (`gradlew bundleRelease` and `assembleRelease`, JDK 21,
-   Gradle 9.9.3 wrapper). Both builds succeeded with the app's release
-   signing configuration.
-2. Store delivery size estimated with bundletool 1.18.1
+1. Build the production Android bundle and APK from the app's own
+   Gradle project (`gradlew bundleRelease` and `assembleRelease`, JDK
+   21, Gradle 9.9.3 wrapper) with the app's release signing
+   configuration.
+2. Estimate store delivery size with bundletool 1.18.1
    (`build-apks --connected-device`) for the connected phone
-   (Galaxy SM-S948B, arm64-v8a, xxhdpi, English). The estimate is the sum
-   of compressed split APK entries. It is labeled an estimate, not a Play
+   (Galaxy SM-S948B, arm64-v8a, xxhdpi, English). The estimate sums
+   compressed split APK entries and counts as an estimate, not a Play
    Console measurement.
-3. Baselines recorded with `templates/scripts/size-report.mjs` into the
+3. Record baselines with `templates/scripts/size-report.mjs` into the
    pilot app's `size-baseline.json` (schema version 2, keyed by
    app id, platform, and artifact type).
-4. Release APK installed via ADB. Cold start measured with
+4. Install the release APK via ADB and measure cold start with
    `am start -W` over five force-stop launches. The phone is a flagship
-   (SM-S948B), not the Galaxy A15 class reference device, so startup
-   numbers below are device evidence only, not budget verification.
+   (SM-S948B), not the Galaxy A15 class reference device, so the
+   startup numbers below are device evidence only, not budget
+   verification.
 
 ## Measured sizes
 
@@ -61,9 +63,9 @@ Galaxy A15 class device.
    `android/app/build.gradle`). DEX entries dominate the universal APK
    (about 16.4 MB uncompressed of 19.6 MB total). Enabling release
    minification with Capacitor keep rules is the largest known size
-   lever and should be tested before the next release; it was not
-   changed during this pilot because the pilot measures the shipped
-   configuration as-is.
+   lever and should be tested before the next release. The pilot
+   measures the shipped configuration as-is; changing it belongs to the
+   app's own release work.
 2. **Logo PNGs dominate the asset bundle.** 24 logo files are
    1,900,512 of 2,066,526 static bytes (about 92 percent). Resizing
    logos to their actual display widths and converting to WebP through
@@ -74,20 +76,20 @@ Galaxy A15 class device.
 4. **Local content works as designed.** The installed release build
    loads the bundled web app from the WebView without a dev server, and
    the empty state renders correctly on device. Remote-server features
-   (TV discovery and control) depend on the user's LAN services and were
-   out of scope for the size pilot.
+   (TV discovery and control) depend on the user's LAN services and are
+   outside the size evidence.
 
 ## Limitations and remaining verification
 
 - Cold start and frame behavior on a Galaxy A15 class device (and an
-  iPhone 12 for iOS) are still unverified. The piloted label for this
+  iPhone 12 for iOS) are unverified. The piloted label for this
   track rests on size verification; startup verification is pending a
   reference-device session.
-- iOS artifact size and signing flow were not exercised (no macOS or
-  EAS credentials in this environment).
+- iOS artifact size and signing flow have no evidence in this record
+  (no macOS or EAS credentials in the measurement environment).
 - Store delivery size is a bundletool estimate for one device
   configuration (arm64-v8a, xxhdpi, English), not the Play Console
   reported figure for version 1.1.8.
-- The pilot app's own `size-baseline.json` is recorded but was not
-  committed in that repository as part of this pilot. Adopting projects
-  should commit their baseline with the release that explains it.
+- The pilot app's own `size-baseline.json` lives in that repository,
+  uncommitted. Adopting projects commit their baseline with the release
+  that explains it.

@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/logismikolabs/mobile-engineering-standards/main/templates/size-baseline.schema.json",
+  "title": "MES size baselines (written by mes size --baseline)",
+  "type": "object",
+  "required": ["schemaVersion", "baselines"],
+  "additionalProperties": true,
+  "properties": {
+    "schemaVersion": { "const": 2 },
+    "baselines": {
+      "type": "object",
+      "description": "Keyed by `<appId>|<platform>|<artifactType>`.",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["appId", "platform", "artifactType", "artifactSizeBytes"],
+        "additionalProperties": true,
+        "properties": {
+          "appId": { "type": "string" },
+          "platform": { "enum": ["android", "ios", "cross-platform"] },
+          "artifactType": { "enum": ["android-aab", "android-apk", "ios-ipa", "javascript-bundle", "asset-bundle"] },
+          "appVersion": { "type": ["string", "null"] },
+          "buildNumber": { "type": ["string", "number", "null"] },
+          "gitSha": { "type": ["string", "null"] },
+          "buildProfile": { "type": ["string", "null"] },
+          "artifactFile": { "type": "string" },
+          "artifactSizeBytes": { "type": "integer", "minimum": 0 },
+          "storeDeliverySizeBytes": { "type": ["integer", "null"], "minimum": 0 },
+          "installedSizeBytes": { "type": ["integer", "null"], "minimum": 0 },
+          "sizeKind": { "type": "string" },
+          "measuredAt": { "type": "string" },
+          "baselineVersion": { "type": "integer" }
+        }
+      }
+    }
+  }
+}

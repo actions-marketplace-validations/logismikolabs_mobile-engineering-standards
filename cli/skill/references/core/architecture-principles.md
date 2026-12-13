@@ -26,3 +26,23 @@ Applies to every stack. Stack specific tooling and framework rules live in
 - Game apps: simulation separate from rendering, controlled game loop,
   pause and stop loops on background or inactive, progress saved safely
   against unexpected termination.
+
+## Feature flags and experiments
+
+- Every flag carries an owner and an expiry date in the tracker or
+  code registry. A flag without an owner or a date is removed at the
+  next cleanup, not debated.
+- Kill switches default to the current production behavior, so a flag
+  service outage never changes what users get. Flags that invert
+  defaults need a written reason.
+- After a gradual rollout reaches 100%, the losing branch is deleted
+  within one release cycle. Permanent branches behind flags are
+  untested code with a switch on it.
+- Experiments define guardrail metrics (crash rate, startup time, key
+  flow completion) and halt criteria before launch, using the same
+  numeric thresholds as rollout halts in
+  `release/release-checklist.md`. An experiment that moves a guardrail
+  stops; it does not get argued back.
+- A flag that changes data collection, permissions, or privacy
+  behavior updates the data inventory (`security.md`) in the same
+  change that introduces it.

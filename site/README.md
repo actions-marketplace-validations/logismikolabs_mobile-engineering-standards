@@ -1,7 +1,7 @@
 # Mobile Engineering Standards website
 
 Astro site published to GitHub Pages at
-https://theawesomenayak.github.io/mobile-engineering-standards/
+https://logismikolabs.github.io/mobile-engineering-standards/
 via `.github/workflows/pages.yml` on every push to `main` that touches
 the standards or the site.
 

@@ -5,8 +5,8 @@
 Please **do not** open a public issue for security problems (for example,
 a template or script that could leak a secret or mislead a build).
 
-Use [GitHub private vulnerability reporting](https://github.com/theawesomenayak/mobile-engineering-standards/security/advisories/new).
-You'll get an acknowledgement, and fixes will be coordinated before any
+Use [GitHub private vulnerability reporting](https://github.com/logismikolabs/mobile-engineering-standards/security/advisories/new).
+You get an acknowledgement, and fixes are coordinated before any
 public disclosure.
 
 ## Scope notes

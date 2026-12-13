@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
   - name: Report a security vulnerability privately
-    url: https://github.com/theawesomenayak/mobile-engineering-standards/security/advisories/new
+    url: https://github.com/logismikolabs/mobile-engineering-standards/security/advisories/new
     about: Please don't open a public issue for secrets or build-safety problems.

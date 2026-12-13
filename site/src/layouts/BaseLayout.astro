@@ -46,7 +46,7 @@ const websiteLd = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <meta name="author" content="theawesomenayak" />
+    <meta name="author" content="logismikolabs" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href={u('favicon.svg')} />
@@ -85,16 +85,14 @@ const websiteLd = {
           <span>Mobile Engineering Standards</span>
         </a>
         <nav class="site-nav" aria-label="Primary">
+          <a href={u('overview/')} aria-current={Astro.url.pathname.includes('/overview') ? 'page' : undefined}>Overview</a>
           <a href={u('quickstart/')} aria-current={Astro.url.pathname.includes('/quickstart') ? 'page' : undefined}>Quick start</a>
           <a href={u('guides/core/')} aria-current={Astro.url.pathname.includes('/guides/core') || Astro.url.pathname.includes('/docs/core') ? 'page' : undefined}>Core standards</a>
           <a href={u('guides/platforms/')} aria-current={Astro.url.pathname.includes('/guides/platforms') || Astro.url.pathname.includes('/docs/platforms') ? 'page' : undefined}>Platforms</a>
           <a href={u('guides/stacks/')} aria-current={Astro.url.pathname.includes('/guides/stacks') || Astro.url.pathname.includes('/docs/stacks') ? 'page' : undefined}>Stacks</a>
-          <a href={u('guides/tooling/')} aria-current={Astro.url.pathname.includes('/guides/tooling') || Astro.url.pathname.includes('/docs/tooling') ? 'page' : undefined}>Tooling</a>
-          <a href={u('guides/release/')} aria-current={Astro.url.pathname.includes('/guides/release') || Astro.url.pathname.includes('/docs/release') ? 'page' : undefined}>Release</a>
-          <a href={u('search/')} aria-current={Astro.url.pathname.includes('/search') ? 'page' : undefined}>Search <kbd class="kbd-hint">Ctrl+K</kbd></a>
-          <a class="nav-github" href="https://github.com/theawesomenayak/mobile-engineering-standards" rel="noopener">GitHub</a>
+          <a href={u('search/')} aria-current={Astro.url.pathname.includes('/search') ? 'page' : undefined}>Search <kbd class="kbd-hint" aria-hidden="true">Ctrl+K</kbd></a>
+          <a class="nav-github" href="https://github.com/logismikolabs/mobile-engineering-standards" rel="noopener">GitHub</a>
         </nav>
-        <a class="header-github" href="https://github.com/theawesomenayak/mobile-engineering-standards" rel="noopener">GitHub</a>
       </div>
     </header>
     <main id="main">
@@ -114,10 +112,12 @@ const websiteLd = {
         </nav>
         <nav aria-label="Project">
           <p class="footer-heading">Project</p>
-          <a href="https://github.com/theawesomenayak/mobile-engineering-standards" rel="noopener">GitHub repository</a>
-          <a href="https://github.com/theawesomenayak/mobile-engineering-standards/blob/main/CONTRIBUTING.md" rel="noopener">Contributing</a>
-          <a href="https://github.com/theawesomenayak/mobile-engineering-standards/blob/main/SECURITY.md" rel="noopener">Security</a>
-          <a href="https://github.com/theawesomenayak/mobile-engineering-standards/blob/main/LICENSE" rel="noopener">MIT License</a>
+          <a href="https://github.com/logismikolabs/mobile-engineering-standards" rel="noopener">GitHub repository</a>
+          <a href={u('changelog/')}>Changelog</a>
+          <a href={u('llms.txt')}>llms.txt</a>
+          <a href="https://github.com/logismikolabs/mobile-engineering-standards/blob/main/CONTRIBUTING.md" rel="noopener">Contributing</a>
+          <a href="https://github.com/logismikolabs/mobile-engineering-standards/blob/main/SECURITY.md" rel="noopener">Security</a>
+          <a href="https://github.com/logismikolabs/mobile-engineering-standards/blob/main/LICENSE" rel="noopener">MIT License</a>
         </nav>
         <p class="footer-note">
           An independent engineering baseline written by practitioners.
@@ -157,7 +157,8 @@ const websiteLd = {
         btn.type = 'button';
         btn.className = 'copy-btn';
         btn.textContent = 'Copy';
-        btn.setAttribute('aria-label', 'Copy code to clipboard');
+        const firstLine = (pre.innerText || '').trim().split('\n')[0] || '';
+        btn.setAttribute('aria-label', firstLine ? `Copy code: ${firstLine.slice(0, 60)}` : 'Copy code to clipboard');
         btn.addEventListener('click', async () => {
           const clone = pre.cloneNode(true);
           clone.querySelectorAll('.copy-btn').forEach((b) => b.remove());

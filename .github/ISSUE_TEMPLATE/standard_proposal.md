@@ -12,7 +12,7 @@ labels: proposal
 ## Why: evidence
 
 <!-- Measurement, Play policy, SDK behavior, or incident that motivates it.
-     Unverifiable preferences will be closed; bring data. -->
+     Unverifiable preferences are closed; bring data. -->
 
 ## Where it belongs
 

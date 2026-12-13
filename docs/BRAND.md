@@ -23,7 +23,7 @@ build, a device, or a checklist in this repo. No hype adjectives
 ("blazing", "revolutionary"), no emoji in docs, no promises the standards
 can't keep. Targets are stated as targets; measurements as measurements.
 
-## Colour
+## Color
 
 | Token | Hex | Use |
 |---|---|---|
@@ -73,5 +73,5 @@ msedge --headless=new --disable-gpu --hide-scrollbars \
 ## Logo rules
 
 - Keep clear space of at least the amber dot's diameter on all sides.
-- Don't recolour the gradient, stretch, rotate, or add effects/shadows.
+- Don't recolor the gradient, stretch, rotate, or add effects/shadows.
 - On busy backgrounds, place the tile as-is; it carries its own background.

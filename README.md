@@ -3,8 +3,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/theawesomenayak/mobile-engineering-standards/actions/workflows/check.yml"><img src="https://github.com/theawesomenayak/mobile-engineering-standards/actions/workflows/check.yml/badge.svg" alt="check status"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/theawesomenayak/mobile-engineering-standards" alt="MIT license"></a>
+  <a href="https://github.com/logismikolabs/mobile-engineering-standards/actions/workflows/check.yml"><img src="https://github.com/logismikolabs/mobile-engineering-standards/actions/workflows/check.yml/badge.svg" alt="check status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/logismikolabs/mobile-engineering-standards" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/Platform-Android_%7C_iOS-3DDC84" alt="Platform: Android and iOS">
   <img src="https://img.shields.io/badge/Stacks-Expo_%7C_Capacitor_%7C_Native_%7C_Flutter-4630EB?logo=expo&amp;logoColor=white" alt="Stacks: Expo, Capacitor, native, Flutter">
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-2DD4BF" alt="PRs welcome"></a>
@@ -13,13 +13,13 @@
 <p align="center">
   <a href="#quickstart"><img src="https://img.shields.io/badge/Adopt_the_standards-0F766E?style=for-the-badge" alt="Adopt the standards"></a>
   <a href="#budgets"><img src="https://img.shields.io/badge/See_the_budgets-334155?style=for-the-badge" alt="See the budgets"></a>
-  <a href="https://github.com/theawesomenayak/mobile-engineering-standards/issues/new?template=standard_proposal.md"><img src="https://img.shields.io/badge/Pilot_a_draft_track-334155?style=for-the-badge" alt="Pilot a draft track"></a>
+  <a href="https://github.com/logismikolabs/mobile-engineering-standards/issues/new?template=standard_proposal.md"><img src="https://img.shields.io/badge/Pilot_a_draft_track-334155?style=for-the-badge" alt="Pilot a draft track"></a>
 </p>
 
 **Mobile apps fail quietly before the first screen.**
 A 40 MB download on a metered data plan. A 6 second cold start on a
-two-year-old phone. A store rejection in week three because signing,
-privacy manifest, or target API was left to the last day.
+two-year-old phone. A store rejection in week three because signing, the privacy manifest, or the target API is left to
+the last day.
 
 Mobile Engineering Standards turns those failures into gates you check
 early, with numbers. One universal budget table. One ruleset per platform
@@ -27,9 +27,9 @@ early, with numbers. One universal budget table. One ruleset per platform
 native Android, native iOS, Flutter). Every target ships with the
 measurement method that proves or breaks it.
 
-Copy the core ruleset plus your platform and stack files into a project,
-declare a size budget, wire one check command. The standards are in
-force the same afternoon.
+Install the agent skill, run the doctor once, pin the version, wire
+one check command. The standards are in force the same afternoon, with
+nothing copied into your project.
 
 <table>
   <tr>
@@ -65,7 +65,7 @@ README. A declared exception ages better than silent drift.
 ## Choose your track
 
 Each stack track states a maturity status. **Piloted** means budgets
-were verified on a real shipped project. **Draft** means the targets
+are verified on a real shipped project. **Draft** means the targets
 are written and waiting for a first pilot to confirm them. Draft tracks
 say so in their first lines; treat their numbers as goals to verify.
 
@@ -111,7 +111,7 @@ Answer five questions first:
 
 | Your situation | Start with | Why | Watch out for |
 |---|---|---|---|
-| TypeScript team, both stores, standard business or content app | Expo / React Native | Native rendering, over-the-air JavaScript updates, mature tooling, and the only piloted track in this repo | Native heavy features mean native modules; budget their size and maintenance |
+| TypeScript team, both stores, standard business or content app | Expo / React Native | Native rendering, over-the-air JavaScript updates, mature tooling, and a piloted track in this repo (Capacitor is piloted for size) | Native heavy features mean native modules; budget their size and maintenance |
 | Production web app already exists and the store presence is the goal | Capacitor | The web bundle ships as-is inside a native shell, so the team ships code it already knows | The web bundle is the size budget, and WebView performance differs per platform; test on reference devices |
 | Android only, Kotlin skills in house, platform-deep features | Native Android | Direct access to every OS API, baseline profiles for startup, and the smallest possible runtime overhead | You own the whole platform surface, including every Android version quirk |
 | iOS only, Swift skills in house, Apple experience is the product | Native iOS | SwiftUI, first access to new OS capabilities, and the shipping experience App Store review expects | Signing, provisioning, and review discipline become core skills, per [`platforms/ios.md`](platforms/ios.md) |
@@ -134,61 +134,67 @@ settle the rest.
 
 ## Quickstart
 
-### 1. Clone the standards
+No cloning, no file copying: install the skill, run the doctor, pin
+the version in your README. Everything below uses the current release
+tarball (v0.1.0) directly with `npx`.
+
+### 1. Install the agent skill (for agent-driven adoption)
 
 ```bash
-git clone https://github.com/theawesomenayak/mobile-engineering-standards.git
+npx --package=https://github.com/logismikolabs/mobile-engineering-standards/releases/download/v0.1.0/logismikolabs-mes-0.1.0.tgz mes skill install
 ```
 
-### 2. Copy the ruleset into your app
+This installs `~/.agents/skills/mobile-engineering-standards/`, the
+global agents location compatible agents read. Restart or reload your
+agent afterwards; it then detects your stack, reads the relevant
+standards track, runs the bundled doctor scan, and fixes findings in
+priority order. Skip this step if you only run the CLI yourself.
 
-```bash
-cp mobile-engineering-standards/AGENTS.md ./AGENTS.md
-cp mobile-engineering-standards/platforms/ios.md ./docs/ios.md          # your platform file
-cp mobile-engineering-standards/stacks/capacitor.md ./docs/capacitor.md # your stack file
-```
+### 2. Declare your project profile
 
-Re-copy `AGENTS.md` when the standards change. Edit the copy locally
-and the next update overwrites your edits; keep project specifics in
-your own README instead.
-
-### 3. Copy templates and wire the check command
-
-```bash
-mkdir -p scripts
-cp mobile-engineering-standards/templates/scripts/size-report.mjs ./scripts/
-```
-
-Then add the stack check command from [`tooling/ci-gates.md`](tooling/ci-gates.md)
-(`npm run check` for Expo and Capacitor, `./gradlew lint test` for
-native Android, `xcodebuild test` for native iOS, `flutter analyze`
-and `flutter test` for Flutter) and the matching workflow from
-`templates/<your-stack>/`.
-
-### 4. Declare your project profile
-
-One block in your project README:
+One block in your project README, including the standards version you
+pin (the release tag whose doctor and skill you run):
 
 ```markdown
+Standards: mobile-engineering-standards v0.1.0
 Platforms: Android, iOS
-Stack: Capacitor (draft track, baselines recorded 2026-XX-XX)
+Stack: Capacitor (piloted for size, baselines recorded 2026-XX-XX)
 Size tier: simple (under 15 MB delivery)
 Reference devices: Galaxy A15, iPhone 12
 Build pipeline: EAS Build / local Gradle / Xcode (pick one, record it)
 Crash reporting: Play vitals + MetricKit
 ```
 
-### 5. Record the first baseline
+### 3. Run the doctor
 
 ```bash
-node scripts/size-report.mjs path/to/app.aab --baseline   # .aab, .apk, or .ipa
+npx --package=https://github.com/logismikolabs/mobile-engineering-standards/releases/download/v0.1.0/logismikolabs-mes-0.1.0.tgz mes doctor --dir . --json
+```
+
+One scan covers configuration, dependency policy, assets, the size
+gate, committed secrets, Android permissions and iOS usage
+descriptions, and Expo Doctor when installed, with the exit codes in
+[`tooling/reference.md`](tooling/reference.md). If your project carries
+a `quality-gates.json`, the doctor reads its growth threshold and store
+delivery ceiling from there; the shape lives in
+`templates/quality-gates.json` in the standards repo. Add your stack
+check command alongside it, per [`tooling/ci-gates.md`](tooling/ci-gates.md)
+(`npm run check` for Expo and Capacitor, `./gradlew lint test` for
+native Android, `xcodebuild test` for native iOS, `flutter analyze`
+and `flutter test` for Flutter).
+
+### 4. Record the first baseline
+
+```bash
+npx --package=https://github.com/logismikolabs/mobile-engineering-standards/releases/download/v0.1.0/logismikolabs-mes-0.1.0.tgz mes size path/to/app.aab --baseline   # .aab, .apk, or .ipa
 ```
 
 Sample output:
 
 ```text
-app.aab: 12.40 MB (13002342 bytes)
-Baseline: 11.90 MB  Delta: +4.2%
+app.aab [default|android|android-aab]
+  raw artifact size:        12.40 MB (13002342 bytes)
+  baseline recorded for default|android|android-aab. Commit size-baseline.json with the release PR explaining any increase.
 ```
 
 From then on, `--check` fails the build when an artifact grows over
@@ -196,29 +202,22 @@ From then on, `--check` fails the build when an artifact grows over
 the pull request, with the APK Analyzer, bundletool, or Xcode size
 report open.
 
-<details>
-<summary>Stack template shortcuts</summary>
+### 5. Pin the doctor in CI
 
-```bash
-# Expo / React Native
-cp mobile-engineering-standards/templates/expo/eas.profiles.json ./eas.json
-cp mobile-engineering-standards/templates/expo/pull_request_template.md ./.github/pull_request_template.md
-# merge templates/expo/tsconfig.strict.json into tsconfig.json
+Run the same `mes doctor` command in your pull request workflow,
+pinned to the release tarball URL you recorded in step 2, so local and
+CI results match. Green checks plus a committed `size-baseline.json`
+mean the standards are in force. When you adopt a newer standards
+release, bump the pinned URL and the recorded version in the same pull
+request and rerun the scan; `size-baseline.json` and any
+`quality-gates.json` in your project are yours and are never touched by
+a standards update.
 
-# Capacitor
-cp mobile-engineering-standards/templates/capacitor/check.yml ./.github/workflows/check.yml
-# merge templates/capacitor/package-scripts.json scripts into package.json
-
-# Native iOS (privacy manifest goes in the app target)
-cp mobile-engineering-standards/templates/ios/check.yml ./.github/workflows/check.yml
-cp mobile-engineering-standards/templates/ios/PrivacyInfo.xcprivacy ./App/PrivacyInfo.xcprivacy
-
-# Native Android and Flutter
-cp mobile-engineering-standards/templates/android/check.yml ./.github/workflows/check.yml
-cp mobile-engineering-standards/templates/flutter/check.yml ./.github/workflows/check.yml
-```
-
-</details>
+Reference implementations for the surrounding wiring (EAS profiles,
+strict tsconfig, per-stack check workflows, the iOS privacy manifest)
+live under `templates/<your-stack>/` in the standards repo: read the
+one for your stack and mirror its gates in your own project files.
+None of that copying is needed to use the doctor or the skill.
 
 ## How a release is gated
 
@@ -247,19 +246,25 @@ reviewed commit SHA.
 
 ## Tooling you can run today
 
-Dependency-free Node scripts live in [`templates/scripts/`](templates/README.md)
-and the asset factory in [`templates/asset-factory/`](templates/asset-factory/README.md).
-Copy them into a project and they work as-is on Windows, macOS, and Linux CI.
+Every tool below runs through the `mes` CLI (release tarball via
+`npx`, or installed globally from the tarball), so nothing is copied
+into your project. The script sources live in
+[`templates/scripts/`](templates/README.md) and the asset factory in
+[`templates/asset-factory/`](templates/asset-factory/README.md); the CLI
+bundles byte-identical copies and runs the same on Windows, macOS, and
+Linux CI.
 
 | Tool | Command | What it proves |
 |---|---|---|
-| Size baselines | `node scripts/size-report.mjs app.aab --check --strict --json` | Per-artifact growth against independent baselines (AAB, APK, IPA, JS bundle, asset bundle), budgets, exit codes 0 to 3 |
-| Standards doctor (CLI) | `npx @theawesomenayak/mes doctor` or `mes doctor` after install | One scan over config, dependencies, secrets, permissions, assets, and artifact size |
-| Agent skill install | `npx @theawesomenayak/mes skill install` | Installs the bundled agent skill into your skills directory |
-| Dependency policy | `node scripts/check-dependencies.mjs` | Lockfile committed, no floating or local production specs |
-| SBOM | `node scripts/sbom.mjs --lockfile package-lock.json --out sbom.cdx.json` | CycloneDX inventory with licenses and hashes ([`tooling/sbom.md`](tooling/sbom.md)) |
-| Asset validator | `node tools/asset-factory/scripts/validate-assets.mjs assets-manifest.json --scan src/assets` | Dimensions, formats, sizes, SVG safety, duplicates, unregistered files |
-| Asset generator | `node tools/asset-factory/scripts/generate-assets.mjs spec.json --out src/assets` | Deterministic SVG and PNG outputs with recorded provenance |
+| Size baselines | `mes size app.aab --check --strict --json` | Per-artifact growth against independent baselines (AAB, APK, IPA, JS bundle, asset bundle), budgets, exit codes 0 to 3; `--analyze` lists the largest entries inside the artifact |
+| Standards doctor (CLI) | `npx --package=https://github.com/logismikolabs/mobile-engineering-standards/releases/download/v0.1.0/logismikolabs-mes-0.1.0.tgz mes doctor` or `mes doctor` after install | One scan over config, dependencies, secrets, permissions, assets, and artifact size |
+| Agent skill install | `npx --package=https://github.com/logismikolabs/mobile-engineering-standards/releases/download/v0.1.0/logismikolabs-mes-0.1.0.tgz mes skill install` | Installs the bundled agent skill to the global agents location (`~/.agents/skills/mobile-engineering-standards/`) |
+| Agent skill (packaged zip) | `mobile-engineering-standards.skill` on the GitHub release | The same skill in one zip, for harnesses with a skill import feature |
+| Dependency policy | `mes deps` | Lockfile committed, no floating or local production specs |
+| SBOM | `mes sbom --lockfile package-lock.json --out sbom.cdx.json` | CycloneDX inventory with licenses and hashes ([`tooling/sbom.md`](tooling/sbom.md)) |
+| Data Safety draft | `mes datasafety --json` | Suggested Play Data Safety and privacy-label data types derived from the permissions and usage descriptions the project declares, with unmapped items listed for manual classification |
+| Asset validator | `mes assets assets-manifest.json --scan src/assets` | Dimensions, formats, sizes, SVG safety, duplicates, unregistered files |
+| Asset generator | `mes assets-generate spec.json --out src/assets` | Deterministic SVG and PNG outputs with recorded provenance |
 
 Every script ships with Node built-in tests (`node --test`) covering the
 failure modes that matter: missing and corrupt baselines, growth over
@@ -283,7 +288,7 @@ boundary, strict TypeScript, structured logging with secret redaction,
 and centralized networking with cancellation and idempotent retries. It
 also ships SecureStore and SQLite examples, shared loading, error, and
 empty states, Jest tests, EAS profiles, and the CI workflows above. The
-adoption sequence in its README creates a fresh Expo app, overlays the
+adoption sequence in its README creates a fresh Expo app, applies the
 starter, re-pins versions with `expo install`, and records the first
 size baselines. No state library, UI kit, or animation library ships by
 default.
@@ -342,7 +347,7 @@ choices, rendering, and build tooling.
 
 A first real project. Adopt one, record baseline sizes and cold start
 times on the reference devices, and open a
-[standard proposal](https://github.com/theawesomenayak/mobile-engineering-standards/issues/new?template=standard_proposal.md)
+[standard proposal](https://github.com/logismikolabs/mobile-engineering-standards/issues/new?template=standard_proposal.md)
 with the measurements. Verified numbers replace draft targets track by
 track.
 </details>
@@ -368,7 +373,7 @@ checks block a merge and what evidence a release needs.
 
 Solo builders and small teams shipping apps on Android and iOS who want
 release quality decided by measurements instead of memory. If your app
-runs on a two-year-old phone with a metered data plan, this repo was
+runs on a two-year-old phone with a metered data plan, this repo is
 written for that user.
 
 ## Pilot a draft track
@@ -376,7 +381,7 @@ written for that user.
 Capacitor, native Android, native iOS, and Flutter tracks are written
 and waiting for their first measured project. Adopt one, record the
 baselines, and bring the numbers back through a
-[standard proposal](https://github.com/theawesomenayak/mobile-engineering-standards/issues/new?template=standard_proposal.md).
+[standard proposal](https://github.com/logismikolabs/mobile-engineering-standards/issues/new?template=standard_proposal.md).
 Pilots move a track from draft to piloted, with the evidence attached.
 
 <details>
@@ -397,16 +402,16 @@ mobile-engineering-standards/
 └── docs/BRAND.md              # identity, palette, voice, maturity labels
 ```
 
-Paths from the earlier Expo/Android-only layout (`performance/`,
-`architecture/`, `quality/`, `release/android-release.md`) hold
-one-line redirect stubs to the new locations.
+The `performance/`, `architecture/`, `quality/`, and
+`release/android-release.md` paths hold one-line redirects to the
+current locations in the map above.
 
 </details>
 
 ## Website
 
 The documentation site lives at
-<https://theawesomenayak.github.io/mobile-engineering-standards/>.
+<https://logismikolabs.github.io/mobile-engineering-standards/>.
 It is built with Astro from the same Markdown standards in this
 repository (synced at build time by `site/scripts/sync-docs.mjs`) and
 deployed to GitHub Pages by `.github/workflows/pages.yml`. To build it
@@ -426,5 +431,5 @@ live in [`docs/BRAND.md`](docs/BRAND.md).
   <br>
   <b>Small. Fast. Shipped.</b>
   <br>
-  <a href="LICENSE">MIT License</a> · <a href="#quickstart">Adopt the standards</a> · <a href="https://github.com/theawesomenayak/mobile-engineering-standards/issues/new?template=standard_proposal.md">Pilot a draft track</a>
+  <a href="LICENSE">MIT License</a> · <a href="#quickstart">Adopt the standards</a> · <a href="https://github.com/logismikolabs/mobile-engineering-standards/issues/new?template=standard_proposal.md">Pilot a draft track</a>
 </p>

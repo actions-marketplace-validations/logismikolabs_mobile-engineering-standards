@@ -50,7 +50,7 @@ const next = globalIndex >= 0 && globalIndex < sorted.length - 1 ? sorted[global
 const groupLabel = GROUP_LABELS[currentGroup] ?? currentGroup;
 const guideGroup = currentGroup === 'stacks-expo' ? 'stacks' : currentGroup;
 const sourceUrl = entry.data.sourcePath
-  ? `https://github.com/theawesomenayak/mobile-engineering-standards/blob/main/${entry.data.sourcePath}`
+  ? `https://github.com/logismikolabs/mobile-engineering-standards/blob/main/${entry.data.sourcePath}`
   : null;
 
 // Suppress the visible description when it duplicates the first body paragraph
@@ -131,11 +131,12 @@ const structuredData = {
           </a>
         )}
       </nav>
-      {sourceUrl && (
-        <p class="doc-source">
-          Source: <a href={sourceUrl} rel="noopener">{entry.data.sourcePath}</a> on GitHub
-        </p>
-      )}
+      <p class="doc-source">
+        <a class="doc-version" href="https://github.com/logismikolabs/mobile-engineering-standards/releases/tag/v0.1.0" rel="noopener">Standards v0.1.0</a>
+        {sourceUrl && (
+          <>Source: <a href={sourceUrl} rel="noopener">{entry.data.sourcePath}</a> on GitHub</>
+        )}
+      </p>
       <p><a class="back-to-top" href="#main">Back to top</a></p>
     </article>
     <aside class="docs-sidebar" aria-label="Documentation">

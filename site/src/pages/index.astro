@@ -5,26 +5,21 @@ import { STACK_DESCRIPTORS } from '../lib/groups';
 const base = (import.meta.env.BASE_URL || '').replace(/\/$/, '');
 const u = (p: string) => `${base}/${p.replace(/^\//, '')}`;
 
-const budgets = [
-  { value: '15 MB', label: 'Simple app store delivery size ceiling' },
-  { value: '25 MB', label: 'Medium app store delivery size ceiling' },
-  { value: '2.5 s', label: 'Cold start budget on a reference device' },
-  { value: '60 FPS', label: 'Animation target on the heaviest core screen' },
-];
-
 const stacks = [
-  { name: 'Expo / React Native', status: 'Piloted', slug: 'stacks/expo-react-native', blurb: STACK_DESCRIPTORS['stacks/expo-react-native'] },
-  { name: 'Capacitor', status: 'Draft', slug: 'stacks/capacitor', blurb: STACK_DESCRIPTORS['stacks/capacitor'] },
-  { name: 'Native Android', status: 'Draft', slug: 'stacks/native-android', blurb: STACK_DESCRIPTORS['stacks/native-android'] },
-  { name: 'Native iOS', status: 'Draft', slug: 'stacks/native-ios', blurb: STACK_DESCRIPTORS['stacks/native-ios'] },
-  { name: 'Flutter', status: 'Draft', slug: 'stacks/flutter', blurb: STACK_DESCRIPTORS['stacks/flutter'] },
+  { name: 'Expo / React Native', status: 'Piloted', slug: 'stacks/expo-react-native', blurb: STACK_DESCRIPTORS['stacks/expo-react-native'], meta: 'Android + iOS · TypeScript codebase · Piloted default' },
+  { name: 'Capacitor', status: 'Piloted', slug: 'stacks/capacitor', blurb: STACK_DESCRIPTORS['stacks/capacitor'], meta: 'Android + iOS · Existing web codebase · Piloted for size' },
+  { name: 'Native Android', status: 'Draft', slug: 'stacks/native-android', blurb: STACK_DESCRIPTORS['stacks/native-android'], meta: 'Android only · Kotlin codebase · Draft target' },
+  { name: 'Native iOS', status: 'Draft', slug: 'stacks/native-ios', blurb: STACK_DESCRIPTORS['stacks/native-ios'], meta: 'iOS only · Swift codebase · Draft target' },
+  { name: 'Flutter', status: 'Draft', slug: 'stacks/flutter', blurb: STACK_DESCRIPTORS['stacks/flutter'], meta: 'Android + iOS · Dart codebase · Draft target' },
 ];
 
 const tools = [
-  { name: 'Size baselines', cmd: 'node scripts/size-report.mjs app.aab --check --strict --json', text: 'Independent baselines for AAB (Android App Bundle), APK, IPA (iOS app archive), JS bundles, and asset bundles, with growth gates and JSON reports for CI.' },
-  { name: 'Dependency policy check', cmd: 'node scripts/check-dependencies.mjs', text: 'Lockfile present, no floating or local-path production specs. Mechanical, fast, honest.' },
-  { name: 'SBOM generator', cmd: 'node scripts/sbom.mjs --lockfile package-lock.json --out sbom.cdx.json', text: 'CycloneDX SBOM (software bill of materials: a machine-readable inventory of everything that ships) with licenses, generated from the committed lockfile.' },
-  { name: 'Asset factory', cmd: 'node tools/asset-factory/scripts/validate-assets.mjs assets-manifest.json', text: 'Dimensions, formats, SVG safety, duplicates, and unused files, plus deterministic procedural generation.' },
+  { name: 'Standards doctor (CLI)', cmd: 'mes doctor --dir . --json', text: 'One scan over config, dependency policy, assets, artifact size, committed secrets, and permissions, plus Expo Doctor when installed. Add --artifact app.aab to gate a release build by size.' },
+  { name: 'Agent skill install', cmd: 'npx --package=https://github.com/logismikolabs/mobile-engineering-standards/releases/download/v0.1.0/logismikolabs-mes-0.1.0.tgz mes skill install', text: 'Installs the bundled agent skill to ~/.agents/skills/mobile-engineering-standards/, the global agents location compatible agents read, so an agent can audit and fix an app against these standards.' },
+  { name: 'Size baselines', cmd: 'mes size app.aab --check --strict --json', text: 'Independent baselines for AAB (Android App Bundle), APK, IPA (iOS app archive), JS bundles, and asset bundles, with growth gates and JSON reports for CI.' },
+  { name: 'Dependency policy check', cmd: 'mes deps', text: 'Lockfile present, no floating or local-path production specs. Mechanical, fast, honest.' },
+  { name: 'SBOM generator', cmd: 'mes sbom --lockfile package-lock.json --out sbom.cdx.json', text: 'CycloneDX SBOM (software bill of materials: a machine-readable inventory of everything that ships) with licenses, generated from the committed lockfile.' },
+  { name: 'Asset factory', cmd: 'mes assets assets-manifest.json', text: 'Dimensions, formats, SVG safety, duplicates, and unused files, plus deterministic procedural generation with mes assets-generate.' },
 ];
 ---
 
@@ -32,43 +27,57 @@ const tools = [
   title="Mobile Engineering Standards"
   description="Measurable production standards for mobile apps on Android and iOS: universal budgets, Play and App Store rules, five stack tracks, enforceable tooling, an asset factory, and a verified Expo starter."
 >
-  <section class="hero">
+  <section class="hero" id="top">
     <div class="wrap hero-grid">
       <div>
         <h1>Mobile apps fail quietly. <span class="accent">Measure them early.</span></h1>
         <p class="lede">
           A 40 MB download on a metered data plan. A 6 second cold start on a
           two-year-old phone. A store rejection in week three because signing or
-          the privacy manifest was left to the last day. These standards turn
+          the privacy manifest is left to the last day. These standards turn
           each failure into a gate with a number attached, for Android and iOS,
           across five stacks.
         </p>
         <div class="cta-row">
-          <a class="button button-primary" href="#budgets">Read the budgets</a>
-          <a class="button button-ghost" href="#stacks">Pick your stack</a>
+          <a class="button button-primary" href={u('quickstart/')}>Run the doctor</a>
+          <a class="button button-ghost" href="#budgets">See the budgets</a>
         </div>
+        <p class="version-row">
+          <a class="version-pill" href="https://github.com/logismikolabs/mobile-engineering-standards/releases/tag/v0.1.0" rel="noopener">Release v0.1.0</a>
+        </p>
+        <pre class="code hero-sample"><code><span class="c">$</span> mes doctor --dir . --json
+mes-check: passed (C:\work\my-app)
+  passed   config    loaded C:\work\my-app\quality-gates.json
+  passed   deps      check-dependencies: ok
+  passed   secrets   no credential patterns in scanned source files</code></pre>
       </div>
-      <div class="budget-strip" role="table" aria-label="Headline budgets">
+      <div class="budget-strip">
         <h2>Delivery budgets</h2>
         <table>
-          <caption>Store-delivered download size ceilings, and the startup and crash gates beside them.</caption>
-          <tr>
-            <td>Simple app delivery<span class="bar-track"><span class="bar-fill" style="width:60%"></span></span></td>
-            <td class="value">15 MB</td>
-          </tr>
-          <tr>
-            <td>Medium app delivery<span class="bar-track"><span class="bar-fill" style="width:100%"></span></span></td>
-            <td class="value">25 MB</td>
-          </tr>
-          <tr>
-            <td>Cold start, reference device<span class="bar-track"><span class="bar-fill amber" style="width:45%"></span></span></td>
-            <td class="value">2.5 s</td>
-          </tr>
-          <tr>
-            <td>Animation, heaviest screen<span class="bar-track"><span class="bar-fill amber" style="width:75%"></span></span></td>
-            <td class="value">60 FPS</td>
-          </tr>
+          <caption>Store-delivered download size ceilings, and the startup budget beside them.</caption>
+          <thead>
+            <tr><th scope="col">Budget</th><th scope="col" class="value">Ceiling</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Simple app delivery<span class="bar-track"><span class="bar-fill w-60"></span></span></td>
+              <td class="value">15 MB</td>
+            </tr>
+            <tr>
+              <td>Medium app delivery<span class="bar-track"><span class="bar-fill w-100"></span></span></td>
+              <td class="value">25 MB</td>
+            </tr>
+            <tr>
+              <td>Cold start, reference device<span class="bar-track"><span class="bar-fill amber w-45"></span></span></td>
+              <td class="value">2.5 s</td>
+            </tr>
+            <tr>
+              <td>Animation, heaviest screen<span class="bar-track"><span class="bar-fill amber w-75"></span></span></td>
+              <td class="value">60 FPS</td>
+            </tr>
+          </tbody>
         </table>
+        <p class="strip-legend">Bars are scaled within the size rows only; the amber rows are time and frame budgets, verified on reference devices. Zero known critical crashes ship.</p>
       </div>
     </div>
   </section>
@@ -79,25 +88,45 @@ const tools = [
       <p class="sub">
         One universal table for every platform and stack. Delivery size means
         what stores show users: Play delivery size from AAB splits, App Store
-        download size after thinning. Full rules in
+        download size after thinning. Full rules in{' '}
         <a href={u('docs/core/performance-principles/')}>core performance principles</a>.
       </p>
-      <div class="budget-grid">
-        {budgets.map((b) => (
-          <div class="budget-card">
-            <div class="value">{b.value}</div>
-            <div class="label">{b.label}</div>
-          </div>
-        ))}
+      <div class="card-grid">
+        <div class="card">
+          <h3>Delivery size, from release builds</h3>
+          <p>Play shows delivery size computed from AAB splits (AAB is the Android App Bundle); the App Store shows the thinned download size (the per-device slice Apple builds after upload). Raw AAB or IPA file size is never the budget number.</p>
+        </div>
+        <div class="card">
+          <h3>Cold start, on the reference device</h3>
+          <p>The median of several cold starts to the first interactive screen, measured on a Galaxy A15 class phone. Flagship and emulator numbers are labeled as such and never count as budget evidence.</p>
+        </div>
+        <div class="card">
+          <h3>Frame rate and zero-tolerance gates</h3>
+          <p>60 FPS is the target on the heaviest core screen. Two gates sit on top of the budgets with no tolerance: no known critical crashes ship, and no typecheck, analysis, or lint errors pass.</p>
+        </div>
       </div>
-      <p class="section-note">
-        Measured on a Galaxy A15 class phone and an iPhone 12, from release
-        builds: delivery size comes from Play Console splits and App Store
-        Connect after thinning, cold start is the median of several cold
-        starts to the first interactive screen. Two gates are zero tolerance
-        on top of the four budgets above: no known critical crashes ship,
-        and no typecheck, analysis, or lint errors pass.
-      </p>
+    </section>
+
+    <section class="section" aria-labelledby="misconceptions-h">
+      <h2 id="misconceptions-h">Common misconceptions</h2>
+      <dl class="misconceptions">
+        <div>
+          <dt>The budgets are store requirements.</dt>
+          <dd>They are engineering targets measured on named reference devices. Store rules are separate: Play target API and page-size policy, Apple SDK floors and review rules. Platform docs cover both sides without mixing them.</dd>
+        </div>
+        <div>
+          <dt>Raw AAB or IPA size is the delivery size.</dt>
+          <dd>Delivery size is what the store computes from AAB splits or app thinning. The doctor records raw artifact, store delivery, and installed sizes as three different numbers, always labeled.</dd>
+        </div>
+        <div>
+          <dt>Draft numbers are measured results.</dt>
+          <dd>Draft means targets written and waiting for a first pilot. Piloted means verified on a shipped project. Every track prints its label.</dd>
+        </div>
+        <div>
+          <dt>A green doctor run means the store will approve the app.</dt>
+          <dd>The doctor is the local gate for failures measurable before submission. Store review, current store policies, and device testing still decide approval.</dd>
+        </div>
+      </dl>
     </section>
 
     <section class="section" id="stacks" aria-labelledby="stacks-h">
@@ -105,9 +134,9 @@ const tools = [
       <p class="sub">
         Choose by stores, team skills, existing code, and app shape, in that
         order. Each track states its maturity honestly: piloted means budgets
-        were verified on a shipped project; draft means targets are written
-        and waiting for a first pilot. The
-        <a href="https://github.com/theawesomenayak/mobile-engineering-standards#pick-the-right-stack" rel="noopener">scenario guide on GitHub</a>
+        are verified on a shipped project; draft means targets are written
+        and waiting for a first pilot. The{' '}
+        <a href="https://github.com/logismikolabs/mobile-engineering-standards#pick-the-right-stack" rel="noopener">scenario guide on GitHub</a>{' '}
         walks the decision in detail.
       </p>
       <div class="card-grid">
@@ -116,16 +145,53 @@ const tools = [
             <span class={s.status === 'Piloted' ? 'status status-piloted' : 'status status-draft'}>{s.status}</span>
             <h3>{s.name}</h3>
             <p>{s.blurb}</p>
+            <p class="card-meta">{s.meta}</p>
           </a>
         ))}
       </div>
+      <div class="table-scroll">
+        <table class="compare-table">
+          <caption>Stack comparison for planning. Maturity is the standards track status, not a ranking of the frameworks.</caption>
+          <thead>
+            <tr><th scope="col">Stack</th><th scope="col">Platforms</th><th scope="col">Codebase</th><th scope="col">Over-the-air updates</th><th scope="col">Track status</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Expo / React Native</td><td>Android, iOS, web</td><td>TypeScript</td><td>Yes, JavaScript updates</td><td>Piloted</td></tr>
+            <tr><td>Capacitor</td><td>Android, iOS, PWA</td><td>Existing web app</td><td>Via web deployment</td><td>Piloted (size)</td></tr>
+            <tr><td>Flutter</td><td>Android, iOS, web, desktop</td><td>Dart</td><td>No</td><td>Draft</td></tr>
+            <tr><td>Native Android</td><td>Android only</td><td>Kotlin</td><td>Store releases</td><td>Draft</td></tr>
+            <tr><td>Native iOS</td><td>iOS only</td><td>Swift</td><td>Store releases</td><td>Draft</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
+    <section class="section" id="quickstart" aria-labelledby="quickstart-h">
+      <h2 id="quickstart-h">Adopt in an afternoon</h2>
+      <p class="sub">
+        Install the agent skill and the `mes` CLI once from the pinned
+        v0.1.0 release, run the doctor (the CLI's full scan), record the
+        first size baseline in the release pull request. Nothing is
+        copied into your project.
+      </p>
+      <pre class="code"><code><span class="c"># once: install the skill and the CLI from the pinned release</span>
+npx --package=https://github.com/logismikolabs/mobile-engineering-standards/releases/download/v0.1.0/logismikolabs-mes-0.1.0.tgz mes skill install
+npm install -g https://github.com/logismikolabs/mobile-engineering-standards/releases/download/v0.1.0/logismikolabs-mes-0.1.0.tgz
+mes doctor --dir . --json
+<span class="c"># substitute your own artifact path (AAB, APK, or IPA)</span>
+mes size artifacts/app.aab --baseline</code></pre>
+      <div class="cta-row cta-row-spaced">
+        <a class="button button-dark" href={u('docs/core/performance-principles/')}>Read the core standards</a>
+        <a class="button button-secondary-light" href={u('guides/stacks/')}>Compare the stacks</a>
+      </div>
+    </section>
     <section class="section" aria-labelledby="tooling-h">
       <h2 id="tooling-h">Tooling that enforces it</h2>
       <p class="sub">
-        Standards without checks are opinions. These dependency-free Node
-        scripts run the same on Windows, macOS, and Linux CI, each with tests.
+        Standards without checks are opinions. Every command runs through
+        the dependency-free `mes` CLI from the pinned v0.1.0 release,
+        the same in a terminal and in CI. Install the CLI once (see
+        Adopt in an afternoon above), then use the short forms below.
       </p>
       <div class="card-grid">
         {tools.map((t) => (
@@ -135,6 +201,23 @@ const tools = [
             <pre class="code tool-code"><code>{t.cmd}</code></pre>
           </div>
         ))}
+      </div>
+      <div class="evidence-output">
+        <h3>What the doctor prints</h3>
+        <pre class="code"><code>mes-check: passed (C:\work\my-app)
+  passed   config    loaded C:\work\my-app\quality-gates.json
+  passed   deps      check-dependencies: ok
+  skipped  assets    no assets-manifest.json (asset factory not adopted)
+  skipped  size      no --artifact supplied
+  passed   secrets   no credential patterns in scanned source files
+  warned   permissions AndroidManifest.xml: 3 permissions, sensitive: CAMERA
+  passed   build     1 Gradle build file(s) declare minify/shrink flags
+  skipped  expo      expo-doctor not installed in this project</code></pre>
+        <p class="section-note">Sample output from a fixture project, trimmed. Skipped means the input does not exist yet; it never means passed.</p>
+      </div>
+      <div class="card evidence-card">
+        <h3>Measured pilot: Capacitor delivery size</h3>
+        <p>Universal TV Remote 1.1.8 (a shipped Capacitor app) carries an estimated store delivery size of 18,833,347 bytes (17.96 MiB, bundletool estimate for one device configuration): medium tier, not simple. Unminified DEX dominates the size; logo assets are second. <a href={u('docs/stacks/capacitor-pilot/')}>Read the pilot record</a> for method and limitations.</p>
       </div>
     </section>
 
@@ -147,34 +230,23 @@ const tools = [
         examples, shared UI states, tests, EAS profiles, and CI gates.
         No state library, UI kit, or animation library by default.
       </p>
-      <pre class="code"><code><span class="c"># In a fresh app created with create-expo-app, overlay the starter:</span>
-cp -R templates/expo-starter/. .
+      <pre class="code"><code><span class="c"># Create the base app, then apply the starter from the repo:</span>
+npx create-expo-app@latest my-app --template blank-typescript
 npx expo install expo-router expo-secure-store expo-sqlite \
   @react-native-async-storage/async-storage
 npm run check</code></pre>
-      <p>
-        <a class="button button-dark" href={u('docs/stacks/expo-react-native/')}>Read the Expo track</a>
-        <a class="button button-secondary-light" href="https://github.com/theawesomenayak/mobile-engineering-standards/tree/main/templates/expo-starter" rel="noopener">Browse the starter on GitHub</a>
+      <p class="section-note">
+        The starter is a reference implementation under{' '}
+        <code>templates/expo-starter/</code>: its README walks the
+        adoption sequence. Using the standards themselves never needs
+        it; the doctor and skill work on any existing app.
       </p>
-    </section>
-
-    <section class="section" id="quickstart" aria-labelledby="quickstart-h">
-      <h2 id="quickstart-h">Adopt in an afternoon</h2>
-      <p class="sub">
-        Copy the core ruleset plus your platform and stack files into the
-        project, wire one check command, record the first size baseline in
-        the release pull request.
-      </p>
-      <pre class="code"><code>git clone https://github.com/theawesomenayak/mobile-engineering-standards.git
-cp mobile-engineering-standards/AGENTS.md ./AGENTS.md
-mkdir -p scripts
-cp mobile-engineering-standards/templates/scripts/size-report.mjs ./scripts/
-# substitute your own artifact path (AAB, APK, or IPA)
-node scripts/size-report.mjs artifacts/app.aab --baseline --profile production</code></pre>
       <div class="cta-row cta-row-spaced">
-        <a class="button button-dark" href={u('docs/core/performance-principles/')}>Read the core standards</a>
-        <a class="button button-secondary-light" href={u('guides/stacks/')}>Compare the stacks</a>
+        <a class="button button-dark" href={u('docs/stacks/expo-react-native/')}>Read the Expo track</a>
+        <a class="button button-secondary-light" href="https://github.com/logismikolabs/mobile-engineering-standards/tree/main/templates/expo-starter" rel="noopener">Browse the starter on GitHub</a>
       </div>
     </section>
+
+    <p><a class="back-to-top" href="#top">Back to top</a></p>
   </div>
 </BaseLayout>

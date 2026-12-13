@@ -5,6 +5,12 @@ it boring. No step hardcodes an SDK version; always work from the current
 [Expo SDK release notes](https://expo.dev/changelog) and the compatibility
 matrix `npx expo-doctor` enforces.
 
+Expo ships roughly three SDK releases a year, and each SDK targets one
+React Native version, so an SDK upgrade is also a React Native upgrade
+(SDK 58 targets React Native 0.88 and iOS 27).
+Plan the upgrade cadence accordingly: skipping SDK generations means
+crossing several React Native majors in one step.
+
 ## Safe upgrade process
 
 1. **Read the SDK release notes.** Note breaking changes, deprecated
@@ -16,15 +22,15 @@ matrix `npx expo-doctor` enforces.
    New Architecture compatible release.
 3. **Branch and snapshot.** Work on a dedicated upgrade branch. Record
    current production artifact sizes, cold start, and crash-free rates
-   from the release before the upgrade; you will compare against them.
+   from the release before the upgrade; compare against them afterward.
 4. **Upgrade in the documented order.** Update Expo packages with
    `npx expo install expo@<new-sdk> react react-native ...` following
    the SDK upgrade guide, never by hand editing version numbers across
    `package.json` one package at a time.
 5. **Regenerate native projects.** With CNG, delete generated `android/`
    and `ios/` outputs (or run prebuild clean) so config plugins rebuild
-   them against the new SDK. Hand edits made earlier belong in plugins
-   by now; if they do not, this step finds them the hard way.
+   them against the new SDK. Hand edits belong in config plugins; the
+   rebuild exposes any that sit in generated folders.
 6. **Build all variants.** Development build first on both platforms,
    then preview, then production profiles. A variant that will not build
    is a finding, not a delay to skip.

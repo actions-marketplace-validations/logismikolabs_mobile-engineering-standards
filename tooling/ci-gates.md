@@ -12,9 +12,9 @@ command in its project `package.json`, `Makefile`, or workflow:
 | Native iOS | `xcodebuild test` plus SwiftLint |
 | Flutter | `flutter analyze` plus `flutter test` |
 
-Copy the workflow template for your stack from `templates/<stack>/`
-(`templates/expo/check.yml` is the worked example) into
-`.github/workflows/`.
+Mirror the workflow template for your stack from `templates/<stack>/`
+(`templates/expo/check.yml` is the worked example) in your own
+`.github/workflows/`: the gates matter, the exact file does not.
 
 ## Blocking gates (merge rejected on failure)
 
@@ -36,14 +36,46 @@ Copy the workflow template for your stack from `templates/<stack>/`
 
 `templates/scripts/mes-check.mjs` runs the mechanical checks above from
 one command and reads thresholds from the project's declared
-`quality-gates.json` (see `templates/quality-gates.json`): dependency
-policy, asset validation when a manifest exists, and the artifact size
-gate (`--artifact` plus optional `--store-size-bytes`) using the
-configured growth threshold and store delivery ceiling. Missing
-optional inputs report as skipped. Add it to the project check command
-after copying `templates/scripts/` into `scripts/`; the Expo starter
-already wires it as `npm run check:standards`. Options and exit codes:
-`tooling/reference.md`.
+`quality-gates.json` (see `templates/quality-gates.json`): config
+parsing, dependency policy (including strong-copyleft license scan),
+asset validation when a manifest exists, the
+artifact size gate (`--artifact` plus optional `--store-size-bytes`)
+using the configured growth threshold and store delivery ceiling, a
+committed-secret pattern scan, an Android permission and iOS
+usage-description inventory (sensitive Android permissions warn by name),
+Gradle release build hygiene (explicit minify/shrink `false` values
+warn), and Expo Doctor when the project has it installed. Missing optional
+inputs report as skipped, never as passed. Run it through the `mes`
+CLI distributed as a GitHub release tarball (current release v0.1.0),
+locally and as a pinned CI step:
+`npx --package=<release tarball URL> mes doctor --dir <app> --json`.
+Options and exit codes: `tooling/reference.md`.
+
+The CLI also bundles the `mobile-engineering-standards` agent skill;
+`mes skill install` installs it to the global agents location
+(`~/.agents/skills/mobile-engineering-standards/`). See `cli/README.md`
+in the standards repository. The Expo starter wires the same aggregator
+script as `npm run check:standards` for its own app.
+
+## Visual and performance regression gates
+
+PR workflows should carry two optional gates beyond the compile-level
+checks. Both are project-owned thresholds, so the templates name the
+commands and the project owns the numbers:
+
+- **Screenshot regression:** one golden screenshot per critical flow
+  per stack tool (Maestro screenshots on Expo/Capacitor, Paparazzi or
+  Robolectric screenshots on Android, point-free snapshot tests on
+  iOS, golden tests in Flutter). Fail on pixel diff beyond the
+  project's declared tolerance; update goldens only in a PR that
+  explains the visual change. Goldens run at fixed locale, font
+  scale, and theme settings, or they flake.
+- **Startup regression:** a Macrobenchmark (Android) or signpost
+  timing (iOS) job on a pinned emulator class that fails when median
+  cold start regresses more than 10% against the recorded baseline,
+  the same growth rule as artifact size. Emulator numbers gate
+  regressions between releases; they never certify the 2.5 s budget,
+  which only reference hardware can do.
 
 ## Size reporting in CI
 

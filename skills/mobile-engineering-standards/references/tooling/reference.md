@@ -2,8 +2,9 @@
 
 One entry per reusable script. Each entry names the concept it serves
 (linked to its home) and lists options exactly as `--help` reports them.
-Scripts live in `templates/scripts/` and `templates/asset-factory/scripts/`;
-copy them into a project unchanged.
+Scripts live in `templates/scripts/` and `templates/asset-factory/scripts/`
+as sources; projects run them through the bundled `mes` CLI commands
+below, never by copying files in.
 
 ## mes-check.mjs
 
@@ -20,12 +21,51 @@ when an `--artifact` is supplied), secrets (pattern scan for private
 keys, cloud access keys, live API keys, and hardcoded credentials in
 source files; placeholder values are ignored), permissions (Android
 manifest permission inventory with sensitive permissions reported as
-warnings, iOS usage-description inventory), expo (`expo-doctor` when
+warnings, iOS usage-description inventory), build (Gradle release
+minify/shrink flag hygiene; explicit `false` values warn), expo (`expo-doctor` when
 installed in the project), links (only with `--links` and a sibling
 `check-links.mjs`), and project (`npm run check` only with
 `--project-check`). Missing optional inputs skip, they do not fail.
 Exit codes: 0 all run checks passed, 1 any check failed, 2 usage,
 3 config IO or parse error.
+
+## mes CLI (bundled package)
+
+The scripts above also ship as one zero-dependency CLI package
+(`@logismikolabs/mes`), distributed through GitHub Releases.
+Current release: v0.1.0. Run it without installing:
+
+`npx --package=https://github.com/logismikolabs/mobile-engineering-standards/releases/download/v0.1.0/logismikolabs-mes-0.1.0.tgz mes doctor --dir <app> --json`
+
+| Command | What it delegates to |
+|---|---|
+| `mes doctor` / `mes check` | `mes-check.mjs` above, same options and exit codes |
+| `mes size <artifact> [options]` | `size-report.mjs` below |
+| `mes deps [options]` | `check-dependencies.mjs` below |
+| `mes assets <manifest>` | `validate-assets.mjs` below |
+| `mes assets-generate <spec> --out <dir>` | `generate-assets.mjs` below |
+| `mes sbom [options]` | `sbom.mjs` below |
+| `mes datasafety [options]` | `data-safety-draft.mjs` above |
+| `mes skill install [--force] [--dry-run]` | Installs the bundled `mobile-engineering-standards` agent skill to the global agents location, `~/.agents/skills/mobile-engineering-standards/` |
+| `mes init [--dir <path>] [--tier simple\|medium\|custom] [--artifact <path>] [--force]` | Writes the project's `quality-gates.json` for the tier (refuses overwrite without `--force`); with `--artifact`, also records the first size baseline |
+
+The bundled scripts are byte-identical copies of the templates above
+(CI diffs them). Full CLI usage: `cli/README.md` in the standards
+repository.
+
+## data-safety-draft.mjs
+
+Concept: store privacy declarations drafted from declared permissions
+(`../core/security.md`, `platforms/android.md`, `platforms/ios.md`).
+
+Usage: `node data-safety-draft.mjs [--dir <path>] [--json]`
+
+Scans Android manifests and Info.plists under the project and maps
+each declared permission or usage description to a suggested Play Data
+Safety data type / App Privacy label, with the source permission named.
+Unmapped permissions are listed for manual classification; the draft
+never invents collected/shared, purpose, or retention answers. Exit
+codes: 0 ok, 2 usage, 3 IO or parse error.
 
 ## size-report.mjs
 
@@ -43,6 +83,7 @@ Artifact types (inferred from extension unless `--artifact-type` is given):
 | `--baseline` | Record or update the baseline for this artifact key |
 | `--check` | Compare against the baseline; fail over threshold or when missing |
 | `--json` | Machine-readable JSON to stdout |
+| `--analyze` | List largest zip entries (aab/apk/ipa/zip) by uncompressed size with per-folder totals; included in JSON as `analysis` |
 | `--strict` | Missing baseline fails even without `--check` |
 | `--threshold <percent>` | Growth percent that fails `--check` (default 10) |
 | `--baseline-file <path>` | Baseline file (default `size-baseline.json`) |
@@ -54,19 +95,23 @@ Artifact types (inferred from extension unless `--artifact-type` is given):
 | `--max-artifact-bytes <n>`, `--max-store-bytes <n>` | Hard budgets enforced in check mode |
 
 Exit codes: 0 ok, 1 gate failure, 2 usage or validation error, 3 IO or
-corrupt baseline. Legacy v1 single-entry baselines migrate automatically.
+corrupt baseline. V1 single-entry baselines migrate automatically.
 
 ## check-dependencies.mjs
 
 Concept: mechanical dependency policy (`dependency-audit.md`,
 `../core/dependency-policy.md`).
 
-Usage: `node check-dependencies.mjs [--manifest <path>] [--dir <path>] [--json] [--allow-no-lockfile]`
+Usage: `node check-dependencies.mjs [--manifest <path>] [--dir <path>] [--json] [--allow-no-lockfile] [--allow-copyleft]`
 
 Fails when a production dependency uses `latest`, `*`, or a local path
 specifier (`file:`, `link:`, `portal:`, `workspace:`), or when no
 lockfile is present without `--allow-no-lockfile`. Reports ranged
-production dependencies as a warning. Exit codes: 0 ok, 1 violations,
+production dependencies as a warning. Lockfile entries declaring a
+license are classified: strong copyleft (GPL/AGPL) fails unless
+`--allow-copyleft` records the policy decision, weak copyleft
+(LGPL/MPL/EUPL) warns with a count, and both appear in the JSON report
+under `licenses`. Exit codes: 0 ok, 1 violations,
 2 usage, 3 IO or parse error.
 
 ## sbom.mjs

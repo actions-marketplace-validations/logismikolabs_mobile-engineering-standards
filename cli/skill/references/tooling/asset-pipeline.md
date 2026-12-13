@@ -1,20 +1,20 @@
 # Asset Pipeline Tooling
 
-The factory lives in `templates/asset-factory/`. Copy it to
-`tools/asset-factory/` (or keep it at the repo root tools area) in an
-adopting project. Nothing in it ships inside the mobile app.
+The factory sources live in `templates/asset-factory/`; projects run
+them through the bundled CLI, with nothing copied in and nothing
+shipped inside the mobile app.
 
 ## Commands
 
 ```bash
 # Validate the project asset manifest (exit 1 on violations, --json for CI)
-node tools/asset-factory/scripts/validate-assets.mjs assets-manifest.json --json
+mes assets assets-manifest.json --json
 
 # Also flag asset files on disk that the manifest does not register
-node tools/asset-factory/scripts/validate-assets.mjs assets-manifest.json --scan src/assets --strict-unused
+mes assets assets-manifest.json --scan src/assets --strict-unused
 
 # Generate deterministic placeholder and procedural assets from a spec
-node tools/asset-factory/scripts/generate-assets.mjs specs.json --out src/assets --manifest-out assets-manifest.json
+mes assets-generate specs.json --out src/assets --manifest-out assets-manifest.json
 ```
 
 ## Manifest shape

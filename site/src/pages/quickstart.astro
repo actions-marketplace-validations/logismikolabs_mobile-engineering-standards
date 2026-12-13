@@ -3,69 +3,90 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 const base = (import.meta.env.BASE_URL || '').replace(/\/$/, '');
 const u = (p: string) => `${base}/${p.replace(/^\//, '')}`;
+const REL = 'https://github.com/logismikolabs/mobile-engineering-standards/releases/download/v0.1.0/logismikolabs-mes-0.1.0.tgz';
 ---
 
 <BaseLayout
   title="Quick start"
-  description="Adopt the Mobile Engineering Standards in a project: copy the ruleset, wire the check command, record your first size baseline. About fifteen minutes."
+  description="Adopt the Mobile Engineering Standards in a project: install the agent skill, run the doctor, record your first size baseline. About fifteen minutes, nothing copied into your project."
   type="website"
 >
   <div class="wrap page-pad wrap-narrow">
     <h1 class="page-title">Quick start</h1>
     <p class="page-intro mb-2">
-      Fifteen minutes from clone to a project with enforceable budgets.
-      Every concept below links to its home in the standards; this page
-      only walks the steps.
+      Fifteen minutes from zero to a project with enforceable budgets.
+      No cloning and no file copying: the skill and the doctor run from
+      the pinned release tarball (current release v0.1.0). Every concept
+      below links to its home in the standards; this page only walks
+      the steps.
     </p>
 
-    <h2 class="step-heading">1. Copy the ruleset</h2>
-    <pre class="code"><code>git clone https://github.com/theawesomenayak/mobile-engineering-standards.git
-cp mobile-engineering-standards/AGENTS.md ./AGENTS.md
-cp mobile-engineering-standards/platforms/ios.md ./docs/ios.md
-cp mobile-engineering-standards/stacks/capacitor.md ./docs/capacitor.md</code></pre>
+    <h2 class="step-heading">1. Install the skill and the CLI</h2>
+    <pre class="code"><code>npx --package={REL} mes skill install
+npm install -g {REL}</code></pre>
     <p>
-      Replace the platform and stack files with yours. The
-      <a href={u('docs/agents/')}>agent ruleset</a> explains the selector:
-      declare platforms, stack, size tier, and reference devices in your
-      project README (the tier and device terms are defined in the
+      This installs the <code>mobile-engineering-standards</code> skill to
+      the global agents location (<code>~/.agents/skills/</code>) that
+      compatible agents read, so an agent can detect your stack, read the
+      right track, and run the audit for you. Restart or reload your
+      agent afterwards. The global install puts the short `mes` command
+      on your PATH for every later step; skip this step only if you
+      prefer the full `npx --package=` form each time.
+      The <a href={u('docs/agents/')}>agent ruleset</a> explains the
+      selector behind it: declare platforms, stack, size tier, and
+      reference devices in your project README, plus the standards
+      version you pin (tier and device terms are defined in the{' '}
       <a href={u('docs/core/glossary/')}>glossary</a>).
     </p>
 
-    <h2 class="step-heading">2. Wire the checks</h2>
-    <pre class="code"><code>mkdir -p scripts
-cp mobile-engineering-standards/templates/scripts/size-report.mjs ./scripts/
-cp mobile-engineering-standards/templates/scripts/check-dependencies.mjs ./scripts/</code></pre>
+    <h2 class="step-heading">2. Run the doctor</h2>
+    <pre class="code"><code>mes doctor --dir . --json</code></pre>
     <p>
-      Then add your stack's check command and CI workflow from
-      <a href={u('docs/tooling/ci-gates/')}>CI gates</a> and the
-      <a href={u('docs/templates/')}>templates index</a>. Options for
-      every script are listed in the <a href={u('docs/tooling/reference/')}>tooling reference</a>.
+      One scan covers configuration, dependency policy, assets, the size
+      gate, committed secrets, Android permissions and iOS usage
+      descriptions, and Expo Doctor when installed. Missing optional
+      inputs report as skipped, never as passed. If your project carries
+      a <code>quality-gates.json</code>, the doctor reads its growth
+      threshold and store delivery ceiling from there. Options and exit
+      codes are listed in the{' '}
+      <a href={u('docs/tooling/reference/')}>tooling reference</a>, and
+      workflow wiring in <a href={u('docs/tooling/ci-gates/')}>CI gates</a>.
     </p>
 
     <h2 class="step-heading">3. Record your first baseline</h2>
     <pre class="code"><code><span class="c"># substitute your own artifact path (AAB, APK, or IPA)</span>
-node scripts/size-report.mjs artifacts/app.aab --baseline --profile production</code></pre>
+mes size artifacts/app.aab --baseline</code></pre>
     <p>
-      The baseline records raw artifact size per
+      The baseline records raw artifact size per{' '}
       <a href={u('docs/core/performance-principles/')}>performance principles</a>:
       independent per artifact type, platform, and app id, ready for
-      <code>--check</code> gates in CI. Store delivery size is measured in
-      the store consoles and recorded later with
-      <code>--store-size-bytes</code>; it is never inferred from the raw file.
+      <code>--check</code> gates in CI. Commit the generated
+      <code>size-baseline.json</code>; it is project data that standards
+      updates never touch. Store delivery size is measured in the store
+      consoles and recorded later with <code>--store-size-bytes</code>;
+      it is never inferred from the raw file.
     </p>
 
-    <h2 class="step-heading">4. Verify</h2>
+    <h2 class="step-heading">4. Verify and pin in CI</h2>
     <pre class="code"><code>npm run check
-node scripts/size-report.mjs artifacts/app.aab --check --strict</code></pre>
+mes doctor --dir . --json
+mes size artifacts/app.aab --check --strict</code></pre>
     <p>
-      Green checks plus a committed <code>size-baseline.json</code> mean the
-      standards are in force. Next steps, in reading order: budgets and
-      measurement in
+      Pin the same tarball URL in your pull request workflow so local
+      and CI results match, and record the standards version beside
+      your project profile. Green checks plus a committed
+      <code>size-baseline.json</code> mean the standards are in force.
+      To adopt a newer release later, bump the pinned URL and the
+      recorded version in one pull request and rerun the scan. Next
+      steps, in reading order: budgets and measurement in{' '}
       <a href={u('docs/core/performance-principles/')}>core performance principles</a>,
       your platform's store rules
       (<a href={u('docs/platforms/android/')}>Android</a> ·
-      <a href={u('docs/platforms/ios/')}>iOS</a>), then your
+      <a href={u('docs/platforms/ios/')}>iOS</a>), then your{' '}
       <a href={u('guides/stacks/')}>stack track</a> for framework specifics.
+      Reference workflow and config implementations sit in the{' '}
+      <a href={u('docs/templates/')}>templates index</a> for teams that
+      want to mirror the gates in their own CI setup.
     </p>
   </div>
 </BaseLayout>

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // mes-check.mjs: run the standards checks available in this project and
-// report one summary. Sub-checks are the sibling scripts in this folder
-// (copy templates/scripts/ into the project as scripts/).
+// report one summary. Sub-checks are the sibling scripts bundled beside
+// this file; the mes CLI runs them from the release tarball.
 //
 // Usage: node scripts/mes-check.mjs [options]
 //   --dir <path>              Project root (default: cwd)
@@ -11,14 +11,17 @@
 //   --app-id <id>             App id for size baseline keys (default: from config or script default)
 //   --links                   Also run the Markdown link check when check-links.mjs is a sibling
 //   --project-check           Also run the project's own `npm run check` when defined
-//   --skip <a,b,c>            Skip checks: deps,assets,size,secrets,permissions,expo,links,project,config
+//   --skip <a,b,c>            Skip checks: deps,assets,size,secrets,permissions,build,expo,links,project,config
 //   --json                    Machine-readable JSON summary to stdout
 //
 // Checks: config (quality-gates.json parses and declares usable budgets),
 // deps (check-dependencies.mjs), assets (validate-assets.mjs when a manifest
 // exists), size (size-report.mjs against baseline with config thresholds),
 // secrets (pattern scan for committed credentials), permissions (Android
-// manifest sensitive permissions and iOS usage descriptions), expo
+// manifest sensitive permissions, exported components, debuggable,
+// cleartext, backup-rule and deep-link verification flags, and iOS usage
+// descriptions and background modes), build (Gradle release
+// minify/shrink flags), expo
 // (expo-doctor when installed in the project), links (check-links.mjs when
 // present and --links passed), project (npm run check when --project-check
 // passed and the script exists).
@@ -38,7 +41,7 @@ for (let i = 0; i < args.length; i++) {
   else if (a === '--links') opts.links = true;
   else if (a === '--project-check') opts.projectCheck = true;
   else if (a === '--help' || a === '-h') {
-    console.log('Usage: node scripts/mes-check.mjs [--dir <path>] [--config <path>] [--artifact <path>] [--store-size-bytes <n>] [--app-id <id>] [--links] [--project-check] [--skip deps,assets,size,links,project,config] [--json]');
+    console.log('Usage: node scripts/mes-check.mjs [--dir <path>] [--config <path>] [--artifact <path>] [--store-size-bytes <n>] [--app-id <id>] [--links] [--project-check] [--skip deps,assets,size,secrets,permissions,build,expo,links,project,config] [--json]');
     process.exit(0);
   } else if (['--dir', '--config', '--artifact', '--store-size-bytes', '--app-id', '--skip'].includes(a)) {
     const v = args[++i];
@@ -179,23 +182,48 @@ if (!skip('permissions')) {
     'android.permission.ACCESS_FINE_LOCATION', 'android.permission.ACCESS_COARSE_LOCATION',
     'android.permission.READ_EXTERNAL_STORAGE', 'android.permission.WRITE_EXTERNAL_STORAGE',
     'android.permission.READ_MEDIA_IMAGES', 'android.permission.READ_MEDIA_VIDEO',
+    'android.permission.ACCESS_MEDIA_LOCATION', 'android.permission.NEARBY_WIFI_DEVICES',
     'android.permission.READ_CONTACTS', 'android.permission.READ_SMS', 'android.permission.RECEIVE_SMS',
     'android.permission.CALL_PHONE', 'android.permission.BODY_SENSORS', 'android.permission.ACTIVITY_RECOGNITION',
+    'android.permission.POST_NOTIFICATIONS', 'android.permission.SCHEDULE_EXACT_ALARM', 'android.permission.USE_EXACT_ALARM',
+    'android.permission.WAKE_LOCK',
   ]);
+  // Granular health permissions (android.permission.health.*) replace
+  // BODY_SENSORS at the current target level; the whole family is sensitive.
+  const isSensitiveAndroid = (n) => SENSITIVE_ANDROID.has(n)
+    || n.startsWith('android.permission.health.')
+    || n.startsWith('android.permissions.health.');
   const parts = [];
   let anyWarn = false;
   for (const file of walkFiles(dir)) {
     const rel = relative(dir, file).split(/[\/]/).join('/');
     if (file.endsWith('AndroidManifest.xml')) {
       const text = readFileSync(file, 'utf8');
-      const perms = [...text.matchAll(/android:name="([^"]+)"/g)].map((m) => m[1]).filter((n) => n.startsWith('android.permission.'));
-      const sensitive = perms.filter((n) => SENSITIVE_ANDROID.has(n));
-      if (sensitive.length) anyWarn = true;
-      parts.push(`${rel}: ${perms.length} permissions${sensitive.length ? `, sensitive: ${sensitive.map((n) => n.replace('android.permission.', '')).join(', ')}` : ''}`);
+      const perms = [...text.matchAll(/android:name="([^"]+)"/g)].map((m) => m[1]).filter((n) => n.startsWith('android.permission'));
+      const sensitive = perms.filter(isSensitiveAndroid);
+      const cleartext = /android:usesCleartextTraffic="true"/.test(text);
+      const debuggable = /android:debuggable="true"/.test(text);
+      const exportedOpen = [...text.matchAll(/<(activity|activity-alias|service|receiver)\b[^>]*>/g)]
+        .map((m) => m[0])
+        .filter((tag) => tag.includes('android:exported="true"') && !tag.includes('android:permission=')).length;
+      const appTag = text.match(/<application\b[^>]*>/)?.[0] ?? '';
+      const backupOpen = appTag.includes('android:allowBackup="true"')
+        && !appTag.includes('android:dataExtractionRules=')
+        && !appTag.includes('android:fullBackupContent=');
+      const deepLinkFilters = [...text.matchAll(/<intent-filter\b[^>]*>([\s\S]*?)<\/intent-filter>/g)]
+        .map((m) => m[0])
+        .filter((f) => f.includes('android.intent.action.VIEW') && f.includes('android.intent.category.BROWSABLE') && /android:scheme="https"/.test(f));
+      const deepLinkUnverified = deepLinkFilters.filter((f) => !f.includes('android:autoVerify="true"')).length;
+      if (sensitive.length || cleartext || debuggable || exportedOpen || backupOpen || deepLinkUnverified) anyWarn = true;
+      parts.push(`${rel}: ${perms.length} permissions${sensitive.length ? `, sensitive: ${sensitive.map((n) => n.replace(/^android\.permissions?\./, '')).join(', ')}` : ''}${cleartext ? ', cleartext traffic allowed' : ''}${debuggable ? ', debuggable=true' : ''}${exportedOpen ? `, ${exportedOpen} exported component(s) without a permission guard` : ''}${backupOpen ? ', allowBackup without backup rules' : ''}${deepLinkUnverified ? `, ${deepLinkUnverified} https deep-link filter(s) without autoVerify` : ''}`);
     } else if (file.endsWith('Info.plist')) {
       const text = readFileSync(file, 'utf8');
       const purposes = [...text.matchAll(/<key>([A-Za-z0-9]+UsageDescription)<\/key>/g)].map((m) => m[1]);
-      parts.push(`${rel}: ${purposes.length} usage description(s)${purposes.length ? ` (${purposes.join(', ')})` : ''}`);
+      const arbitraryLoads = /NSAllowsArbitraryLoads<\/key>\s*<true\/>/.test(text);
+      const bgModes = [...text.matchAll(/<key>UIBackgroundModes<\/key>\s*<array>([\s\S]*?)<\/array>/g)]
+        .flatMap((m) => [...m[1].matchAll(/<string>([^<]+)<\/string>/g)].map((s) => s[1]));
+      if (arbitraryLoads || bgModes.length) anyWarn = true;
+      parts.push(`${rel}: ${purposes.length} usage description(s)${purposes.length ? ` (${purposes.join(', ')})` : ''}${arbitraryLoads ? ', arbitrary loads allowed (NSAllowsArbitraryLoads)' : ''}${bgModes.length ? `, background modes: ${bgModes.join(', ')}` : ''}`);
     }
   }
   if (parts.length) {
@@ -204,6 +232,31 @@ if (!skip('permissions')) {
     checks.push({ name: 'permissions', status: 'skipped', detail: 'no AndroidManifest.xml or Info.plist found' });
   }
 } else checks.push({ name: 'permissions', status: 'skipped', detail: 'skipped by --skip' });
+
+
+// --- Build hygiene (Gradle release flags) ---------------------------------------------
+if (!skip('build')) {
+  const findings = [];
+  let scanned = 0;
+  for (const file of walkFiles(dir)) {
+    const base = file.split(/[\/]/).pop();
+    if (!base.endsWith('.gradle') && !base.endsWith('.gradle.kts')) continue;
+    let text;
+    try { text = readFileSync(file, 'utf8'); } catch { continue; }
+    if (!/minifyEnabled|shrinkResources/.test(text)) continue;
+    scanned++;
+    const rel = relative(dir, file).split(/[\/]/).join('/');
+    if (/minifyEnabled\s*=?\s*false/.test(text)) findings.push(`${rel}: minifyEnabled false in release build config`);
+    if (/shrinkResources\s*=?\s*false/.test(text)) findings.push(`${rel}: shrinkResources false in release build config`);
+  }
+  if (scanned) {
+    checks.push(findings.length
+      ? { name: 'build', status: 'warned', detail: findings.join('; ') }
+      : { name: 'build', status: 'passed', detail: `${scanned} Gradle build file(s) declare minify/shrink flags` });
+  } else {
+    checks.push({ name: 'build', status: 'skipped', detail: 'no Gradle build files with minify/shrink flags found' });
+  }
+} else checks.push({ name: 'build', status: 'skipped', detail: 'skipped by --skip' });
 
 // --- Expo Doctor (only when installed in the project) ---------------------------------
 if (!skip('expo')) {

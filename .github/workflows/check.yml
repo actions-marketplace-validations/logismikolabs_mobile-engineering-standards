@@ -12,10 +12,10 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: 22
+          node-version: 26
       - name: Validate JSON templates
         run: |
           for f in $(find templates -name '*.json' -type f); do
@@ -37,8 +37,13 @@ jobs:
           diff templates/scripts/size-report.mjs cli/scripts/size-report.mjs
           diff templates/scripts/check-dependencies.mjs cli/scripts/check-dependencies.mjs
           diff templates/scripts/sbom.mjs cli/scripts/sbom.mjs
+          diff templates/scripts/data-safety-draft.mjs cli/scripts/data-safety-draft.mjs
           diff templates/asset-factory/scripts/validate-assets.mjs cli/scripts/validate-assets.mjs
           diff templates/asset-factory/scripts/generate-assets.mjs cli/scripts/generate-assets.mjs
+          diff templates/scripts/mes-check.mjs templates/expo-starter/scripts/mes-check.mjs
+          diff templates/scripts/size-report.mjs templates/expo-starter/scripts/size-report.mjs
+          diff templates/scripts/check-dependencies.mjs templates/expo-starter/scripts/check-dependencies.mjs
+          diff templates/asset-factory/scripts/validate-assets.mjs templates/expo-starter/scripts/validate-assets.mjs
           diff skills/mobile-engineering-standards/SKILL.md cli/skill/SKILL.md
           diff -r skills/mobile-engineering-standards/references cli/skill/references
           diff -r skills/mobile-engineering-standards/scripts cli/skill/scripts
@@ -47,7 +52,7 @@ jobs:
           node --check templates/scripts/check-dependencies.mjs
           node --check templates/scripts/sbom.mjs
           node --check templates/scripts/mes-check.mjs
-          node --test templates/scripts/size-report.test.mjs templates/scripts/check-dependencies.test.mjs templates/scripts/sbom.test.mjs templates/scripts/mes-check.test.mjs cli/test/cli.test.mjs
+          node --test templates/scripts/size-report.test.mjs templates/scripts/check-dependencies.test.mjs templates/scripts/sbom.test.mjs templates/scripts/mes-check.test.mjs templates/scripts/data-safety-draft.test.mjs cli/test/cli.test.mjs
       - name: Test asset factory and validate its examples
         run: |
           node --check templates/asset-factory/scripts/validate-assets.mjs

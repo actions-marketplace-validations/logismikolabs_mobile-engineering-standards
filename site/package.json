@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "sync-docs": "node scripts/sync-docs.mjs",
-    "dev": "node scripts/sync-docs.mjs && astro dev",
-    "build": "node scripts/sync-docs.mjs && astro build",
+    "dev": "node scripts/sync-docs.mjs && node scripts/generate-llms.mjs && astro dev",
+    "build": "node scripts/sync-docs.mjs && node scripts/generate-llms.mjs && astro build",
     "preview": "astro preview"
   },
   "dependencies": {

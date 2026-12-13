@@ -1,0 +1,564 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-11T15:20:27Z",
+  "title": "Design System: Mobile Engineering Standards",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Panel Teal",
+        "canonical": "#0d9488",
+        "tonalRamp": [
+          "#134e4a",
+          "#115e59",
+          "#0f766e",
+          "#0d9488",
+          "#2dd4bf",
+          "#5eead4",
+          "#ccfbf1",
+          "#f0fdfa"
+        ]
+      },
+      "primary-dark": {
+        "role": "primary",
+        "displayName": "Panel Teal Dark",
+        "canonical": "#0f766e",
+        "tonalRamp": [
+          "#134e4a",
+          "#115e59",
+          "#0f766e",
+          "#0d9488",
+          "#2dd4bf",
+          "#5eead4",
+          "#ccfbf1",
+          "#f0fdfa"
+        ]
+      },
+      "primary-hover": {
+        "role": "primary",
+        "displayName": "Panel Teal Hover",
+        "canonical": "#115e59",
+        "tonalRamp": [
+          "#134e4a",
+          "#115e59",
+          "#0f766e",
+          "#0d9488",
+          "#2dd4bf",
+          "#5eead4",
+          "#ccfbf1",
+          "#f0fdfa"
+        ]
+      },
+      "primary-bright": {
+        "role": "primary",
+        "displayName": "Signal Teal",
+        "canonical": "#2dd4bf",
+        "tonalRamp": [
+          "#134e4a",
+          "#115e59",
+          "#0f766e",
+          "#0d9488",
+          "#2dd4bf",
+          "#5eead4",
+          "#ccfbf1",
+          "#f0fdfa"
+        ]
+      },
+      "primary-pale": {
+        "role": "primary",
+        "displayName": "Signal Teal Pale",
+        "canonical": "#5eead4",
+        "tonalRamp": [
+          "#134e4a",
+          "#115e59",
+          "#0f766e",
+          "#0d9488",
+          "#2dd4bf",
+          "#5eead4",
+          "#ccfbf1",
+          "#f0fdfa"
+        ]
+      },
+      "primary-tint": {
+        "role": "primary",
+        "displayName": "Teal Tint",
+        "canonical": "#f0fdfa",
+        "tonalRamp": [
+          "#134e4a",
+          "#115e59",
+          "#0f766e",
+          "#0d9488",
+          "#2dd4bf",
+          "#5eead4",
+          "#ccfbf1",
+          "#f0fdfa"
+        ]
+      },
+      "pill-teal-bg": {
+        "role": "primary",
+        "displayName": "Piloted Pill Teal",
+        "canonical": "#ccfbf1",
+        "tonalRamp": [
+          "#134e4a",
+          "#115e59",
+          "#0f766e",
+          "#0d9488",
+          "#2dd4bf",
+          "#5eead4",
+          "#ccfbf1",
+          "#f0fdfa"
+        ]
+      },
+      "panel-navy": {
+        "role": "neutral",
+        "displayName": "Panel Navy",
+        "canonical": "#0b1220",
+        "tonalRamp": [
+          "#0b1220",
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#94a3b8",
+          "#cbd5e1",
+          "#e2e8f0"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#0f172a",
+        "tonalRamp": [
+          "#0b1220",
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#94a3b8",
+          "#cbd5e1",
+          "#e2e8f0"
+        ]
+      },
+      "surface-dark": {
+        "role": "neutral",
+        "displayName": "Surface Dark",
+        "canonical": "#1e293b",
+        "tonalRamp": [
+          "#0b1220",
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#94a3b8",
+          "#cbd5e1",
+          "#e2e8f0"
+        ]
+      },
+      "border-dark": {
+        "role": "neutral",
+        "displayName": "Border Dark",
+        "canonical": "#334155",
+        "tonalRamp": [
+          "#0b1220",
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#94a3b8",
+          "#cbd5e1",
+          "#e2e8f0"
+        ]
+      },
+      "hero-end": {
+        "role": "primary",
+        "displayName": "Hero End Teal-Navy",
+        "canonical": "#134e4a",
+        "tonalRamp": [
+          "#134e4a",
+          "#115e59",
+          "#0f766e",
+          "#0d9488",
+          "#2dd4bf",
+          "#5eead4",
+          "#ccfbf1",
+          "#f0fdfa"
+        ]
+      },
+      "caution-amber": {
+        "role": "secondary",
+        "displayName": "Caution Amber",
+        "canonical": "#fbbf24",
+        "tonalRamp": [
+          "#92400e",
+          "#a15a28",
+          "#b17343",
+          "#c08d5d",
+          "#d0a678",
+          "#dfc092",
+          "#efd9ad",
+          "#fef3c7"
+        ]
+      },
+      "pill-amber-bg": {
+        "role": "secondary",
+        "displayName": "Draft Pill Amber",
+        "canonical": "#fef3c7",
+        "tonalRamp": [
+          "#92400e",
+          "#a15a28",
+          "#b17343",
+          "#c08d5d",
+          "#d0a678",
+          "#dfc092",
+          "#efd9ad",
+          "#fef3c7"
+        ]
+      },
+      "pill-amber-text": {
+        "role": "secondary",
+        "displayName": "Draft Pill Text",
+        "canonical": "#92400e",
+        "tonalRamp": [
+          "#92400e",
+          "#a15a28",
+          "#b17343",
+          "#c08d5d",
+          "#d0a678",
+          "#dfc092",
+          "#efd9ad",
+          "#fef3c7"
+        ]
+      },
+      "header-bg": {
+        "role": "neutral",
+        "displayName": "Header Navy (translucent)",
+        "canonical": "rgba(11, 18, 32, 0.94)",
+        "tonalRamp": [
+          "#0b1220",
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#94a3b8",
+          "#cbd5e1",
+          "#e2e8f0"
+        ]
+      },
+      "panel-bg": {
+        "role": "neutral",
+        "displayName": "Panel Navy (translucent)",
+        "canonical": "rgba(30, 41, 59, 0.72)",
+        "tonalRamp": [
+          "#0b1220",
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#94a3b8",
+          "#cbd5e1",
+          "#e2e8f0"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#334155",
+          "#475569",
+          "#94a3b8",
+          "#cbd5e1",
+          "#e2e8f0",
+          "#f1f5f9",
+          "#f8fafc",
+          "#ffffff"
+        ]
+      },
+      "mist": {
+        "role": "neutral",
+        "displayName": "Mist",
+        "canonical": "#f1f5f9",
+        "tonalRamp": [
+          "#334155",
+          "#475569",
+          "#94a3b8",
+          "#cbd5e1",
+          "#e2e8f0",
+          "#f1f5f9",
+          "#f8fafc",
+          "#ffffff"
+        ]
+      },
+      "cloud": {
+        "role": "neutral",
+        "displayName": "Cloud",
+        "canonical": "#e2e8f0",
+        "tonalRamp": [
+          "#334155",
+          "#475569",
+          "#94a3b8",
+          "#cbd5e1",
+          "#e2e8f0",
+          "#f1f5f9",
+          "#f8fafc",
+          "#ffffff"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "#e2e8f0",
+        "tonalRamp": [
+          "#334155",
+          "#475569",
+          "#94a3b8",
+          "#cbd5e1",
+          "#e2e8f0",
+          "#f1f5f9",
+          "#f8fafc",
+          "#ffffff"
+        ]
+      },
+      "slate": {
+        "role": "neutral",
+        "displayName": "Slate Text",
+        "canonical": "#475569",
+        "tonalRamp": [
+          "#334155",
+          "#475569",
+          "#94a3b8",
+          "#cbd5e1",
+          "#e2e8f0",
+          "#f1f5f9",
+          "#f8fafc",
+          "#ffffff"
+        ]
+      },
+      "slate-light": {
+        "role": "neutral",
+        "displayName": "Slate Light",
+        "canonical": "#94a3b8",
+        "tonalRamp": [
+          "#334155",
+          "#475569",
+          "#94a3b8",
+          "#cbd5e1",
+          "#e2e8f0",
+          "#f1f5f9",
+          "#f8fafc",
+          "#ffffff"
+        ]
+      },
+      "slate-pale": {
+        "role": "neutral",
+        "displayName": "Slate Pale",
+        "canonical": "#cbd5e1",
+        "tonalRamp": [
+          "#334155",
+          "#475569",
+          "#94a3b8",
+          "#cbd5e1",
+          "#e2e8f0",
+          "#f1f5f9",
+          "#f8fafc",
+          "#ffffff"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero headline on the homepage only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page and document titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section headings in prose; card headings at smaller steps."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All reading text; max measure 72ch."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Status pills, sidebar group headings, search result paths."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Code blocks, commands, and shortcut hints."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card-hover",
+        "value": "0 10px 30px rgb(15 23 42 / 0.08)",
+        "purpose": "Hover feedback on linked cards only; resting surfaces stay flat."
+      },
+      {
+        "name": "hero-media",
+        "value": "0 24px 60px rgb(0 0 0 / 0.45)",
+        "purpose": "Grounding the hero banner image on the dark gradient. No other element uses it."
+      }
+    ],
+    "motion": [
+      {
+        "name": "fast-fade",
+        "value": "opacity 0.15s ease",
+        "purpose": "Copy button reveal on code-block hover and focus."
+      },
+      {
+        "name": "smooth-scroll",
+        "value": "scroll-behavior: smooth (auto under prefers-reduced-motion)",
+        "purpose": "In-page anchor navigation on the homepage and docs pages."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "xs",
+        "value": "560px"
+      },
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "920px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Bright signal-teal pill for the main action on dark surfaces.",
+      "html": "<a class=\"ds-btn-primary\" href=\"#\">Read the budgets</a>",
+      "css": ".ds-btn-primary { display: inline-block; background: var(--color-teal-bright); color: var(--color-deep); padding: 13px 22px; border-radius: 999px; font-weight: 700; font-size: 15px; text-decoration: none; } .ds-btn-primary:hover { background: var(--color-teal-pale); } .ds-btn-primary:focus-visible { outline: 3px solid var(--color-teal-bright); outline-offset: 2px; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Transparent pill with slate border for secondary actions on dark surfaces.",
+      "html": "<a class=\"ds-btn-ghost\" href=\"#\">Pick your stack</a>",
+      "css": ".ds-btn-ghost { display: inline-block; background: transparent; color: var(--color-cloud); border: 1px solid var(--color-slate); padding: 13px 22px; border-radius: 999px; font-weight: 700; font-size: 15px; text-decoration: none; } .ds-btn-ghost:hover { border-color: var(--color-teal-bright); color: var(--color-surface); } .ds-btn-ghost:focus-visible { outline: 3px solid var(--color-teal-bright); outline-offset: 2px; }"
+    },
+    {
+      "name": "Dark Button",
+      "kind": "button",
+      "refersTo": "button-dark",
+      "description": "Ink-filled pill for the main action on light surfaces.",
+      "html": "<a class=\"ds-btn-dark\" href=\"#\">Read the core standards</a>",
+      "css": ".ds-btn-dark { display: inline-block; background: var(--color-ink); color: var(--color-surface); padding: 13px 22px; border-radius: 999px; font-weight: 700; font-size: 15px; text-decoration: none; } .ds-btn-dark:hover { background: var(--color-surface-dark); } .ds-btn-dark:focus-visible { outline: 3px solid var(--color-teal-dark); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Paper pill with a line border, paired beside the dark button.",
+      "html": "<a class=\"ds-btn-secondary\" href=\"#\">Compare the stacks</a>",
+      "css": ".ds-btn-secondary { display: inline-block; background: var(--color-surface); color: var(--color-ink); border: 1px solid var(--color-line); padding: 13px 22px; border-radius: 999px; font-weight: 700; font-size: 15px; text-decoration: none; } .ds-btn-secondary:hover { border-color: var(--color-teal-bright); } .ds-btn-secondary:focus-visible { outline: 3px solid var(--color-teal-dark); outline-offset: 2px; }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Flat bordered listing block; border turns teal and a soft shadow appears on hover.",
+      "html": "<a class=\"ds-card\" href=\"#\"><h3>Expo / React Native</h3><p>Both stores from one TypeScript codebase.</p></a>",
+      "css": ".ds-card { display: block; background: var(--color-surface); color: var(--color-ink); border: 1px solid var(--color-line); border-radius: 14px; padding: 22px; text-decoration: none; } .ds-card h3 { margin: 0 0 8px; font-size: 1.15rem; } .ds-card p { margin: 0; color: var(--color-slate); font-size: 14.5px; } .ds-card:hover { border-color: var(--color-teal-bright); box-shadow: 0 10px 30px rgb(15 23 42 / 0.08); } .ds-card:focus-visible { outline: 3px solid var(--color-teal-dark); outline-offset: 2px; }"
+    },
+    {
+      "name": "Status Pill Piloted",
+      "kind": "chip",
+      "refersTo": "status-piloted",
+      "description": "Teal-tint pill marking a track verified on a shipped app.",
+      "html": "<span class=\"ds-pill-piloted\">Piloted</span>",
+      "css": ".ds-pill-piloted { display: inline-block; background: var(--color-pill-teal-bg); color: var(--color-teal-hover); border-radius: 999px; padding: 3px 9px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }"
+    },
+    {
+      "name": "Status Pill Draft",
+      "kind": "chip",
+      "refersTo": "status-draft",
+      "description": "Amber-tint pill marking a track whose numbers are targets awaiting a pilot.",
+      "html": "<span class=\"ds-pill-draft\">Draft</span>",
+      "css": ".ds-pill-draft { display: inline-block; background: var(--color-pill-amber-bg); color: var(--color-pill-amber-text); border-radius: 999px; padding: 3px 9px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }"
+    },
+    {
+      "name": "Search Input",
+      "kind": "input",
+      "refersTo": "search-input",
+      "description": "Pill field with a 2px line border that turns teal on focus.",
+      "html": "<input class=\"ds-search-input\" type=\"search\" placeholder=\"Search the standards\" aria-label=\"Search\">",
+      "css": ".ds-search-input { width: 100%; padding: 16px 20px; font-size: 17px; font-family: inherit; color: var(--color-ink); background: var(--color-surface); border: 2px solid var(--color-line); border-radius: 999px; outline: none; } .ds-search-input:focus { border-color: var(--color-teal); } .ds-search-input:focus-visible { outline: 3px solid var(--color-teal-dark); outline-offset: 2px; }"
+    },
+    {
+      "name": "Code Block",
+      "kind": "custom",
+      "refersTo": "button-primary",
+      "description": "Signature dark panel: navy fill, wrapped lines, reserved copy-button header row.",
+      "html": "<pre class=\"ds-code\"><code>npx --package=https://example.invalid/mes-0.1.0.tgz mes doctor --dir . --json</code></pre>",
+      "css": ".ds-code { position: relative; background: var(--color-deep); color: var(--color-cloud); border: 1px solid var(--color-border-dark); border-radius: 14px; padding: 46px 22px 22px; font-family: var(--font-mono); font-size: 13.5px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: hidden; }"
+    },
+    {
+      "name": "Budget Bar",
+      "kind": "custom",
+      "refersTo": "button-primary",
+      "description": "Pill budget fill inside a dark track; width carries the measurement.",
+      "html": "<span class=\"ds-bar-track\"><span class=\"ds-bar-fill\" style=\"width:60%\"></span></span>",
+      "css": ".ds-bar-track { display: block; height: 6px; border-radius: 999px; background: var(--color-surface-dark); overflow: hidden; } .ds-bar-fill { display: block; height: 100%; border-radius: 999px; background: var(--color-teal-bright); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Instrument Panel",
+    "overview": "The system reads like the surface of a well-made instrument: dark panel\nsurfaces where numbers live, a white reading field where prose lives,\nand one signal color that means \"measured, passing, go.\" It is\nmeasured and calm by design. Nothing decorates; every visual element\neither carries information (a budget bar, a status pill, a code block)\nor gets out of the way of prose. Density is moderate and reading-first:\ngenerous paragraph rhythm, a 72ch measure, and section spacing that\ncreates groups the eye can scan without effort.\n\nThe anti-reference is the generic SaaS documentation template: pale\ngradient heroes, stock illustration, and rows of interchangeable icon\ncards. This system rejects that surface completely. Color is rationed,\ncorners are consistent, and the only imagery is the product's own\nbanner, logo, and measured diagrams.\n\n- Paper-white reading field with dark navy panel surfaces for code,\n  budgets, hero, header, and footer\n- One signal accent (panel teal family) reserved for interaction,\n  active states, and passing measurements; amber appears only as the\n  caution/draft signal\n- Pill buttons, 14px cards and code blocks, 1px borders everywhere\n- Flat by default; shadow appears only on hover and on hero media\n- System type stack, no webfonts; tabular clarity over personality",
+    "keyCharacteristics": [
+      "Paper-white reading field with dark navy panel surfaces for code, budgets, hero, header, and footer",
+      "One signal accent (panel teal family) reserved for interaction, active states, and passing measurements; amber appears only as the caution/draft signal",
+      "Pill buttons, 14px cards and code blocks, 1px borders everywhere",
+      "Flat by default; shadow appears only on hover and on hero media",
+      "System type stack, no webfonts; tabular clarity over personality"
+    ],
+    "rules": [
+      {
+        "name": "The Signal Rule",
+        "body": "Teal appears only where it means something: interaction, active state, focus, or a passing measurement. If a surface element is teal, a reader should be able to act on it or trust its number. Decorative teal does not exist in this system.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Caution Rule",
+        "body": "Amber marks draft and caution states only (draft pills, the caution budget bar). It never decorates, never links, and never competes with the signal color.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Family Rule",
+        "body": "No webfonts and no second family. If a new surface needs emphasis, it earns it with size, weight, or spacing inside the system stack.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "Resting surfaces carry a border or a tone shift. If an element needs a shadow to be noticed, fix its border, tone, or spacing first; shadow stays reserved for hover feedback and hero media.",
+        "section": "elevation & depth"
+      }
+    ],
+    "dos": [
+      "**Do** take every color, size, and spacing value from tokens.css; components consume tokens and never carry raw hex or one-off pixels.",
+      "**Do** reserve teal for interaction, active state, focus, and passing measurements (The Signal Rule).",
+      "**Do** keep surfaces flat with 1px borders or tone shifts; let shadow appear only on card hover and hero media.",
+      "**Do** group button pairs in the cta-row flex wrapper so spacing survives wrapping at every width.",
+      "**Do** wrap long code lines and reserve the copy-button header row; never let controls overlap code text.",
+      "**Do** keep the measure at or under 72ch and touch targets at 44px on coarse pointers."
+    ],
+    "donts": [
+      "**Don't** introduce a new accent hue, gradient text, or decorative color washes; the hero's deep tonal gradient is the only gradient in the system.",
+      "**Don't** use amber outside draft/caution states (The One Caution Rule), or teal for decoration.",
+      "**Don't** add resting shadows, glass panels, or one-sided accent borders beyond the blockquote and active-nav indicators.",
+      "**Don't** set inline style attributes for color, spacing, or bar widths in markup; extend the token or component class instead.",
+      "**Don't** load webfonts or a second type family; hierarchy comes from size, weight, and spacing in the system stack.",
+      "**Don't** build the generic SaaS docs template surface: pale gradient hero, stock illustration, interchangeable icon cards."
+    ]
+  }
+}
