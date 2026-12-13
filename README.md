@@ -440,7 +440,7 @@ live in [`docs/BRAND.md`](docs/BRAND.md).
 
 <p align="center">
   <a href="https://logismikolabs.github.io/">
-    <img src="assets/logismikolabs.jpg" alt="Logismiko Labs — Measured tools for shipping software." width="560">
+    <img src="assets/logismikolabs.jpg" alt="Logismiko Labs: Measured tools for shipping software." width="560">
   </a>
 </p>
 <p align="center">
