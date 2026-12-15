@@ -1,4 +1,4 @@
-name: "MES Check"
+name: "Mobile Engineering Standards Doctor"
 description: "Run Mobile Engineering Standards doctor checks (deps, assets, size, secrets, permissions, build) as a CI gate."
 author: "Logismiko Labs"
 
@@ -100,7 +100,7 @@ runs:
           const fs = require("fs");
           const report = JSON.parse(fs.readFileSync(process.env.REPORT, "utf8"));
           const lines = [
-            "## MES Check: " + report.status,
+            "## Mobile Engineering Standards Doctor: " + report.status,
             "",
             "Target: `" + report.dir + "`",
             "",
@@ -115,7 +115,7 @@ runs:
         '
 
         if [ "$CODE" -ne 0 ] && [ "$MES_FAIL_STEP" = "true" ]; then
-          echo "::error::MES Check failed with exit code $CODE. See the job summary and the json-report output."
+          echo "::error::Mobile Engineering Standards Doctor failed with exit code $CODE. See the job summary and the json-report output."
           exit "$CODE"
         fi
         exit 0

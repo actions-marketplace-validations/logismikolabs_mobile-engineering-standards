@@ -84,7 +84,7 @@ jobs:
           printf '{"name":"mes-action-fixture","version":"1.0.0","lockfileVersion":3,"packages":{"":{"name":"mes-action-fixture","version":"1.0.0"}}}' > "$FIXTURE/package-lock.json"
           echo "FIXTURE=$FIXTURE" >> "$GITHUB_ENV"
           echo "EMPTY_DIR=$RUNNER_TEMP/mes-empty" >> "$GITHUB_ENV"
-      - name: Run MES Check action on clean fixture
+      - name: Run Mobile Engineering Standards Doctor action on clean fixture
         id: mes-clean
         uses: ./
         with:
@@ -93,7 +93,7 @@ jobs:
         run: |
           test "${{ steps.mes-clean.outputs.exit-code }}" = "0" || { echo "expected exit-code 0, got ${{ steps.mes-clean.outputs.exit-code }}"; exit 1; }
           test -s "${{ steps.mes-clean.outputs.json-report }}" || { echo "json-report output missing"; exit 1; }
-      - name: Run MES Check action on empty directory (report only)
+      - name: Run Mobile Engineering Standards Doctor action on empty directory (report only)
         id: mes-empty-run
         uses: ./
         with:
