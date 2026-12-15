@@ -187,8 +187,14 @@ a:hover { color: var(--color-teal-hover); }
 @media (max-width: 640px) {
   .header-inner { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2-5); padding: var(--space-2-5) var(--space-4); }
   .brand { order: 1; }
-  .site-nav { order: 3; flex-wrap: wrap; overflow: visible; width: 100%; row-gap: 2px; }
-  .site-nav a { white-space: nowrap; }
+  .site-nav {
+    order: 3; flex-wrap: nowrap; overflow-x: auto; width: 100%;
+    padding: var(--space-2-5) 0 var(--space-3);
+    border-top: 1px solid var(--color-surface-dark);
+    scrollbar-width: none;
+  }
+  .site-nav::-webkit-scrollbar { display: none; }
+  .site-nav a { white-space: nowrap; flex-shrink: 0; }
 }
 @media (max-width: 560px) {
   .footer-inner { grid-template-columns: 1fr; }
