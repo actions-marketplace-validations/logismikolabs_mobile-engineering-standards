@@ -89,8 +89,17 @@ if (!skip('config')) {
 const cfgSize = config && typeof config === 'object' ? (config.size ?? {}) : {};
 
 // --- Dependencies ---------------------------------------------------------------
-if (!skip('deps')) checks.push({ name: 'deps', ...runScript('check-dependencies.mjs', ['--dir', dir]) });
-else checks.push({ name: 'deps', status: 'skipped', detail: 'skipped by --skip' });
+if (!skip('deps')) {
+  // Native Gradle projects have no package.json; the npm dependency policy
+  // does not apply (same treatment as other absent optional inputs).
+  const gradleNames = ['settings.gradle', 'settings.gradle.kts', 'build.gradle', 'build.gradle.kts'];
+  const isGradleProject = gradleNames.some((f) => existsSync(join(dir, f)));
+  if (!existsSync(join(dir, 'package.json')) && isGradleProject) {
+    checks.push({ name: 'deps', status: 'skipped', detail: 'Gradle project without package.json: npm dependency policy not applicable' });
+  } else {
+    checks.push({ name: 'deps', ...runScript('check-dependencies.mjs', ['--dir', dir]) });
+  }
+} else checks.push({ name: 'deps', status: 'skipped', detail: 'skipped by --skip' });
 
 // --- Assets -----------------------------------------------------------------------
 if (!skip('assets')) {
@@ -203,9 +212,19 @@ if (!skip('permissions')) {
       const sensitive = perms.filter(isSensitiveAndroid);
       const cleartext = /android:usesCleartextTraffic="true"/.test(text);
       const debuggable = /android:debuggable="true"/.test(text);
-      const exportedOpen = [...text.matchAll(/<(activity|activity-alias|service|receiver)\b[^>]*>/g)]
-        .map((m) => m[0])
-        .filter((tag) => tag.includes('android:exported="true"') && !tag.includes('android:permission=')).length;
+      // Unguarded exported components, excluding the platform-required
+      // launcher entry point (MAIN/LAUNCHER intent filter), which must stay
+      // exported for Android 12+ home-screen launches.
+      let exportedOpen = 0;
+      for (const m of text.matchAll(/<(activity|activity-alias|service|receiver)\b[^>]*>/g)) {
+        const openTag = m[0];
+        if (!openTag.includes('android:exported="true"') || openTag.includes('android:permission=')) continue;
+        const rest = text.slice(m.index + openTag.length);
+        const closeIdx = openTag.endsWith('/>') ? -1 : rest.indexOf(`</${m[1]}>`);
+        const inner = closeIdx >= 0 ? rest.slice(0, closeIdx) : '';
+        const isLauncher = inner.includes('android.intent.action.MAIN') && inner.includes('android.intent.category.LAUNCHER');
+        if (!isLauncher) exportedOpen++;
+      }
       const appTag = text.match(/<application\b[^>]*>/)?.[0] ?? '';
       const backupOpen = appTag.includes('android:allowBackup="true"')
         && !appTag.includes('android:dataExtractionRules=')
@@ -243,11 +262,13 @@ if (!skip('build')) {
     if (!base.endsWith('.gradle') && !base.endsWith('.gradle.kts')) continue;
     let text;
     try { text = readFileSync(file, 'utf8'); } catch { continue; }
-    if (!/minifyEnabled|shrinkResources/.test(text)) continue;
+    // Groovy DSL uses minifyEnabled/shrinkResources; Kotlin DSL uses
+    // isMinifyEnabled/isShrinkResources. Match both spellings.
+    if (!/(?:isMinifyEnabled|minifyEnabled|isShrinkResources|shrinkResources)/.test(text)) continue;
     scanned++;
     const rel = relative(dir, file).split(/[\/]/).join('/');
-    if (/minifyEnabled\s*=?\s*false/.test(text)) findings.push(`${rel}: minifyEnabled false in release build config`);
-    if (/shrinkResources\s*=?\s*false/.test(text)) findings.push(`${rel}: shrinkResources false in release build config`);
+    if (/(?:isMinifyEnabled|minifyEnabled)\s*=?\s*false/.test(text)) findings.push(`${rel}: minifyEnabled false in release build config`);
+    if (/(?:isShrinkResources|shrinkResources)\s*=?\s*false/.test(text)) findings.push(`${rel}: shrinkResources false in release build config`);
   }
   if (scanned) {
     checks.push(findings.length

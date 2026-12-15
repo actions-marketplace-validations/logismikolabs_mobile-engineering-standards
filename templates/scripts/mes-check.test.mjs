@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, mkdirSync, copyFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -214,4 +214,48 @@ test('permissions check warns on WAKE_LOCK and iOS background modes', () => {
   assert.equal(perm.status, 'warned');
   assert.match(perm.detail, /WAKE_LOCK/);
   assert.match(perm.detail, /background modes: audio, location/);
+});
+
+test('deps check skips native Gradle projects without package.json', () => {
+  const dir = project();
+  rmSync(join(dir, 'package.json'));
+  rmSync(join(dir, 'package-lock.json'));
+  writeFileSync(join(dir, 'settings.gradle.kts'), 'rootProject.name = "fixture"\n');
+  writeFileSync(join(dir, 'build.gradle.kts'), '// native Android app\n');
+  const r = run(dir, ['--json']);
+  assert.equal(r.status, 0, r.stderr);
+  const deps = JSON.parse(r.stdout).checks.find((c) => c.name === 'deps');
+  assert.equal(deps.status, 'skipped');
+  assert.match(deps.detail, /Gradle project/);
+});
+
+test('build check scans Kotlin DSL isMinifyEnabled/isShrinkResources', () => {
+  const dir = project();
+  mkdirSync(join(dir, 'app'), { recursive: true });
+  writeFileSync(join(dir, 'app', 'build.gradle.kts'), 'android { buildTypes { release { isMinifyEnabled = true; isShrinkResources = true } } }');
+  let r = run(dir, ['--json']);
+  assert.equal(r.status, 0, r.stderr);
+  let build = JSON.parse(r.stdout).checks.find((c) => c.name === 'build');
+  assert.equal(build.status, 'passed');
+
+  writeFileSync(join(dir, 'app', 'build.gradle.kts'), 'android { buildTypes { release { isMinifyEnabled = false; isShrinkResources = false } } }');
+  r = run(dir, ['--json']);
+  assert.equal(r.status, 0, r.stderr);
+  build = JSON.parse(r.stdout).checks.find((c) => c.name === 'build');
+  assert.equal(build.status, 'warned');
+  assert.match(build.detail, /minifyEnabled false/);
+  assert.match(build.detail, /shrinkResources false/);
+});
+
+test('permissions check does not flag the MAIN/LAUNCHER entry point as unguarded', () => {
+  const dir = project();
+  writeFileSync(
+    join(dir, 'AndroidManifest.xml'),
+    '<manifest><application><activity android:name=".MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity><activity android:name=".ShareActivity" android:exported="true" android:permission="com.example.SIGNATURE"/></application></manifest>',
+  );
+  const r = run(dir, ['--json']);
+  assert.equal(r.status, 0, r.stderr);
+  const perm = JSON.parse(r.stdout).checks.find((c) => c.name === 'permissions');
+  assert.equal(perm.status, 'passed');
+  assert.doesNotMatch(perm.detail, /exported component/);
 });
