@@ -221,6 +221,33 @@ live under `templates/<your-stack>/` in the standards repo: read the
 one for your stack and mirror its gates in your own project files.
 None of that copying is needed to use the doctor or the skill.
 
+#### Or use the GitHub Action
+
+The doctor also runs as a composite GitHub Action defined by
+[`action.yml`](action.yml) in this repo, so a workflow needs no tarball
+URL, no global install, and no shell wiring of your own:
+
+```yaml
+- uses: logismikolabs/mobile-engineering-standards@main
+  with:
+    dir: .
+    # artifact: artifacts/app.aab        # size-check a release artifact
+    # store-size-bytes: "14200000"       # store delivery size gate
+    # skip: deps,size                    # skip individual checks
+```
+
+The action runs the same bundled `mes doctor` checks (config,
+dependency policy, assets, size, committed secrets, permissions, build
+flags, Expo Doctor when installed), writes a per-check table to the job
+summary, and exposes two outputs: `exit-code` (0 pass, 1 a check failed,
+2 usage, 3 IO or parse error) and `json-report` (path to the
+machine-readable report on the runner, for upload as a workflow
+artifact). By default the step fails when a check fails; set
+`fail-step: "false"` to report only. Pin the action to a release tag
+once the Marketplace release containing `action.yml` is published, the
+same way you pin the doctor tarball above, so local and CI runs stay
+identical.
+
 ## How a release is gated
 
 ```mermaid

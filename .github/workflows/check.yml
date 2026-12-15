@@ -71,3 +71,34 @@ jobs:
             exit 1
           fi
           echo "no em dashes"
+
+  action-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Create fixtures
+        run: |
+          FIXTURE="$RUNNER_TEMP/mes-fixture"
+          mkdir -p "$FIXTURE" "$RUNNER_TEMP/mes-empty"
+          printf '{"name":"mes-action-fixture","version":"1.0.0","dependencies":{}}\n' > "$FIXTURE/package.json"
+          printf '{"name":"mes-action-fixture","version":"1.0.0","lockfileVersion":3,"packages":{"":{"name":"mes-action-fixture","version":"1.0.0"}}}' > "$FIXTURE/package-lock.json"
+          echo "FIXTURE=$FIXTURE" >> "$GITHUB_ENV"
+          echo "EMPTY_DIR=$RUNNER_TEMP/mes-empty" >> "$GITHUB_ENV"
+      - name: Run MES Check action on clean fixture
+        id: mes-clean
+        uses: ./
+        with:
+          dir: ${{ env.FIXTURE }}
+      - name: Verify clean fixture passed
+        run: |
+          test "${{ steps.mes-clean.outputs.exit-code }}" = "0" || { echo "expected exit-code 0, got ${{ steps.mes-clean.outputs.exit-code }}"; exit 1; }
+          test -s "${{ steps.mes-clean.outputs.json-report }}" || { echo "json-report output missing"; exit 1; }
+      - name: Run MES Check action on empty directory (report only)
+        id: mes-empty-run
+        uses: ./
+        with:
+          dir: ${{ env.EMPTY_DIR }}
+          fail-step: "false"
+      - name: Verify empty directory reported failure without failing the step
+        run: |
+          test "${{ steps.mes-empty-run.outputs.exit-code }}" = "1" || { echo "expected exit-code 1, got ${{ steps.mes-empty-run.outputs.exit-code }}"; exit 1; }

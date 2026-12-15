@@ -1,0 +1,223 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const base = (import.meta.env.BASE_URL || '').replace(/\/$/, '');
+const u = (p: string) => `${base}/${p.replace(/^\//, '')}`;
+---
+
+<BaseLayout
+  title="Budget calculator"
+  description="Pick a stack, size tier, and platforms to get your Mobile Engineering Standards budgets, stack track status, store checklist, and a starter quality-gates.json."
+  type="website"
+>
+  <div class="wrap page-pad wrap-narrow">
+    <h1 class="page-title">Budget calculator</h1>
+    <p class="page-intro mb-2">
+      Declare your stack, size tier, and platforms. You get the budgets that
+      apply, whether your stack track is piloted (verified on a real project)
+      or draft (targets to verify on first adoption, never measured results),
+      the store checklist for each platform, and a starter
+      <code>quality-gates.json</code> snippet. Every number comes from{' '}
+      <a href={u('docs/core/performance-principles/')}>core performance principles</a>;
+      this page only assembles them.
+    </p>
+
+    <form id="calc-form" class="calc-controls">
+      <div class="calc-field">
+        <label for="calc-stack">Stack</label>
+        <select id="calc-stack" name="stack">
+          <option value="expo">Expo / React Native (piloted)</option>
+          <option value="capacitor">Capacitor (piloted)</option>
+          <option value="native-android">Native Android, Kotlin (draft)</option>
+          <option value="native-ios">Native iOS, Swift (draft)</option>
+          <option value="flutter">Flutter (draft)</option>
+        </select>
+      </div>
+
+      <fieldset class="calc-field">
+        <legend>Size tier (store delivery size)</legend>
+        <label><input type="radio" name="tier" value="simple" checked /> Simple: under 15 MB</label>
+        <label><input type="radio" name="tier" value="medium" /> Medium: under 25 MB</label>
+        <label><input type="radio" name="tier" value="custom" /> Custom: declare in project README</label>
+      </fieldset>
+
+      <fieldset class="calc-field">
+        <legend>Platforms</legend>
+        <label><input type="checkbox" id="calc-android" checked /> Android (reference: Galaxy A15 class)</label>
+        <label><input type="checkbox" id="calc-ios" checked /> iOS (reference: iPhone 12)</label>
+      </fieldset>
+    </form>
+    <noscript>
+      <p>Enable JavaScript to run the calculator. The budgets themselves are listed in <a href={u('docs/core/performance-principles/')}>core performance principles</a>.</p>
+    </noscript>
+
+    <section aria-live="polite">
+      <h2 class="step-heading">Your budgets</h2>
+      <div id="calc-warning"></div>
+      <table class="compare-table">
+        <thead>
+          <tr><th>Metric</th><th>Target</th><th>Source</th></tr>
+        </thead>
+        <tbody id="calc-budgets"></tbody>
+      </table>
+
+      <h2 class="step-heading">Stack track</h2>
+      <div id="calc-stack-note" class="card"></div>
+
+      <h2 class="step-heading">Store checklist</h2>
+      <div id="calc-checklists"></div>
+
+      <h2 class="step-heading">Starter quality-gates.json</h2>
+      <p>
+        Paste this into your project root as <code>quality-gates.json</code> and
+        adjust every number to your declared tier. The doctor reads its growth
+        threshold and store delivery ceiling from this file.
+      </p>
+      <pre class="code"><code id="calc-json"></code></pre>
+      <button type="button" class="button button-primary" id="calc-copy">Copy snippet</button>
+      <span id="calc-copy-status" role="status"></span>
+
+      <p class="mb-2">
+        Next: run <code>mes doctor --dir . --json</code> (see{' '}
+        <a href={u('quickstart/')}>quick start</a>), then gate releases with the{' '}
+        <a href={u('docs/release/release-checklist/')}>release checklist</a>.
+      </p>
+    </section>
+  </div>
+
+  <style>
+    .calc-controls { display: grid; gap: 16px; margin-bottom: 24px; }
+    .calc-field { display: grid; gap: 8px; border: 1px solid var(--line, #dbe4ef); border-radius: 12px; padding: 14px 16px; }
+    .calc-field legend { font-weight: 600; padding: 0 6px; }
+    .calc-field select { max-width: 420px; padding: 8px 10px; }
+    .calc-warning-box { border: 1px solid #b45309; background: #fffbeb; border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; }
+    .calc-checklist { margin-bottom: 18px; }
+    .calc-checklist ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+  </style>
+
+  <script is:inline>
+    const STACKS = {
+      expo: {
+        label: 'Expo / React Native',
+        status: 'Piloted',
+        note: 'Measured baseline track for the universal budgets: size numbers verified on a real project with Expo Doctor, EAS builds, and OTA updates in the loop.',
+        doc: 'docs/stacks/expo-react-native/',
+      },
+      capacitor: {
+        label: 'Capacitor',
+        status: 'Piloted',
+        note: 'Size budgets verified on Universal TV Remote 1.1.8; startup verification pending. Two budgets count toward delivery: the web bundle inside www/ and the native shell. First paint of the web app is the cold start the user sees.',
+        doc: 'docs/stacks/capacitor/',
+      },
+      'native-android': {
+        label: 'Native Android (Kotlin)',
+        status: 'Draft',
+        note: 'Draft track: budget numbers are targets to verify on first adoption, never measured results. Covers Android only.',
+        doc: 'docs/stacks/native-android/',
+      },
+      'native-ios': {
+        label: 'Native iOS (Swift)',
+        status: 'Draft',
+        note: 'Draft track: budget numbers are targets to verify on first adoption, never measured results. Covers iOS only.',
+        doc: 'docs/stacks/native-ios/',
+      },
+      flutter: {
+        label: 'Flutter',
+        status: 'Draft',
+        note: 'Draft track: budget numbers are targets to verify on first adoption, never measured results. One Dart codebase drawing its own UI on both stores.',
+        doc: 'docs/stacks/flutter/',
+      },
+    };
+    const TIERS = {
+      simple: { label: 'Simple app download size', value: 'Under 15 MB (store delivery size)', bytes: 15728640 },
+      medium: { label: 'Medium app download size', value: 'Under 25 MB (store delivery size)', bytes: 26214400 },
+      custom: { label: 'Custom app download size', value: 'Declared in the project README', bytes: null },
+    };
+    const UNIVERSAL = [
+      ['Cold startup on the reference device', 'Under 2.5 s, median of cold starts on a release build'],
+      ['Animation', '60 FPS target on the reference device'],
+      ['Critical crashes', 'Zero known'],
+      ['Size growth between releases', 'Investigate any increase over 10%'],
+    ];
+    const CHECKLISTS = {
+      android: {
+        title: 'Android (Google Play)',
+        doc: 'docs/platforms/android/',
+        items: [
+          'Distribute through the Android App Bundle (AAB) only, targeting the API level Play requires for new submissions.',
+          'Verify arm64-v8a support in the delivered artifact.',
+          'Keep the Play Console Data Safety declaration current from your data inventory.',
+          'The tier budget applies to store delivery size from Play Console, not the raw AAB your pipeline produced.',
+          'Release builds: R8 shrinking and optimization plus resource shrinking on, no debug libraries, signing credentials in the pipeline secret store, never in git.',
+        ],
+      },
+      ios: {
+        title: 'iOS (App Store)',
+        doc: 'docs/platforms/ios/',
+        items: [
+          'TestFlight first, then phased release through App Store Connect, on the current iOS SDK with a deliberate deployment target.',
+          'The tier budget applies to App Store download size after thinning, not the IPA.',
+          'Privacy manifest (PrivacyInfo.xcprivacy) in the app target; privacy labels match your data inventory.',
+          'Required-reason APIs use approved reasons only; export compliance answered honestly.',
+          'Every release build uploads its dSYM so crashes symbolicate.',
+        ],
+      },
+    };
+
+    const base = (window.location.pathname.match(/^(.*?)(\/calculator\/?)$/) || [])[1] || '';
+    const u = (p) => `${base}/${p.replace(/^\//, '')}`;
+    const $ = (id) => document.getElementById(id);
+
+    function render() {
+      const stackKey = $('calc-stack').value;
+      const stack = STACKS[stackKey];
+      const tierKey = document.querySelector('input[name="tier"]:checked').value;
+      const tier = TIERS[tierKey];
+      const android = $('calc-android').checked;
+      const ios = $('calc-ios').checked;
+
+      const warnings = [];
+      if (stackKey === 'native-android' && ios) warnings.push('The native Android track covers Android only. Selecting iOS too means a second track (for example native iOS or a cross-platform stack) with its own budgets and checklist.');
+      if (stackKey === 'native-ios' && android) warnings.push('The native iOS track covers iOS only. Selecting Android too means a second track (for example native Android or a cross-platform stack) with its own budgets and checklist.');
+      if (!android && !ios) warnings.push('Select at least one platform to get its store checklist.');
+      $('calc-warning').innerHTML = warnings.map((w) => `<p class="calc-warning-box">${w}</p>`).join('');
+
+      const rows = [[tier.label, tier.value, 'core/performance-principles']];
+      for (const [metric, target] of UNIVERSAL) rows.push([metric, target, 'core/performance-principles']);
+      $('calc-budgets').innerHTML = rows.map(([a, b, src]) =>
+        `<tr><td>${a}</td><td><strong>${b}</strong></td><td><a href="${u('docs/core/performance-principles/')}">Performance principles</a></td></tr>`).join('');
+
+      $('calc-stack-note').innerHTML =
+        `<p><strong>${stack.label}:</strong> ${stack.status}. ${stack.note}</p>` +
+        `<p><a href="${u(stack.doc)}">Read the ${stack.label} track</a></p>`;
+
+      const lists = [];
+      if (android) lists.push(CHECKLISTS.android);
+      if (ios) lists.push(CHECKLISTS.ios);
+      $('calc-checklists').innerHTML = lists.map((l) =>
+        `<div class="card calc-checklist"><h3>${l.title}</h3><ul>${l.items.map((i) => `<li>${i}</li>`).join('')}</ul><p><a href="${u(l.doc)}">Platform rules</a></p></div>`).join('');
+
+      const snippet = {
+        size: {
+          growthThresholdPercent: 10,
+          tier: tierKey,
+          maxStoreDeliveryBytes: tier.bytes,
+          tiersMiB: { simple: 15, medium: 25, custom: null },
+        },
+        startup: { coldStartSecondsOnReferenceDevice: 2.5 },
+      };
+      $('calc-json').textContent = JSON.stringify(snippet, null, 2);
+    }
+
+    $('calc-form').addEventListener('change', render);
+    $('calc-copy').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText($('calc-json').textContent);
+        $('calc-copy-status').textContent = 'Copied.';
+      } catch {
+        $('calc-copy-status').textContent = 'Copy failed; select the snippet and copy manually.';
+      }
+    });
+    render();
+  </script>
+</BaseLayout>

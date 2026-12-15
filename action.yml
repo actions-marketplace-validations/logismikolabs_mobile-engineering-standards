@@ -1,0 +1,121 @@
+name: "MES Check"
+description: "Run Mobile Engineering Standards doctor checks (config, dependencies, assets, size, secrets, permissions, build) as a CI gate and job summary."
+author: "Logismiko Labs"
+
+branding:
+  icon: "activity"
+  color: "green"
+
+inputs:
+  dir:
+    description: "Project root to scan, relative to the workspace. The doctor scans this directory, not the action checkout."
+    required: false
+    default: "."
+  config:
+    description: "Path to quality-gates.json. Empty uses <dir>/quality-gates.json when present."
+    required: false
+    default: ""
+  artifact:
+    description: "Artifact to size-check (aab, apk, ipa, bundle, or zip), relative to the workspace."
+    required: false
+    default: ""
+  store-size-bytes:
+    description: "Measured store delivery size in bytes for the size gate. Empty skips the store-size comparison."
+    required: false
+    default: ""
+  app-id:
+    description: "App id for size baseline keys (monorepos). Empty uses the config or script default."
+    required: false
+    default: ""
+  skip:
+    description: "Comma-separated checks to skip: deps, assets, size, secrets, permissions, build, expo, links, project, config."
+    required: false
+    default: ""
+  links:
+    description: "Also run the Markdown link check when bundled ('true' to enable)."
+    required: false
+    default: "false"
+  project-check:
+    description: "Also run the project npm run check script when defined ('true' to enable)."
+    required: false
+    default: "false"
+  node-version:
+    description: "Node.js version used to run the bundled check scripts."
+    required: false
+    default: "24"
+  fail-step:
+    description: "Fail the step when any run check fails ('true'), or only report ('false'). The exit-code output always carries the doctor result."
+    required: false
+    default: "true"
+
+outputs:
+  exit-code:
+    description: "Doctor exit code: 0 passed, 1 a check failed, 2 usage error, 3 IO or config parse error."
+    value: ${{ steps.mes.outputs.exit-code }}
+  json-report:
+    description: "Path to the mes-check JSON report written on the runner."
+    value: ${{ steps.mes.outputs.json-report }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@v7
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Run MES doctor checks
+      id: mes
+      shell: bash
+      env:
+        MES_DIR: ${{ inputs.dir }}
+        MES_CONFIG: ${{ inputs.config }}
+        MES_ARTIFACT: ${{ inputs.artifact }}
+        MES_STORE_SIZE: ${{ inputs.store-size-bytes }}
+        MES_APP_ID: ${{ inputs.app-id }}
+        MES_SKIP: ${{ inputs.skip }}
+        MES_LINKS: ${{ inputs.links }}
+        MES_PROJECT_CHECK: ${{ inputs.project-check }}
+        MES_FAIL_STEP: ${{ inputs.fail-step }}
+      run: |
+        set +e
+        ARGS=(--dir "$MES_DIR" --json)
+        [ -n "$MES_CONFIG" ] && ARGS+=(--config "$MES_CONFIG")
+        [ -n "$MES_ARTIFACT" ] && ARGS+=(--artifact "$MES_ARTIFACT")
+        [ -n "$MES_STORE_SIZE" ] && ARGS+=(--store-size-bytes "$MES_STORE_SIZE")
+        [ -n "$MES_APP_ID" ] && ARGS+=(--app-id "$MES_APP_ID")
+        [ -n "$MES_SKIP" ] && ARGS+=(--skip "$MES_SKIP")
+        [ "$MES_LINKS" = "true" ] && ARGS+=(--links)
+        [ "$MES_PROJECT_CHECK" = "true" ] && ARGS+=(--project-check)
+
+        REPORT="$RUNNER_TEMP/mes-report.json"
+        node "$GITHUB_ACTION_PATH/cli/scripts/mes-check.mjs" "${ARGS[@]}" > "$REPORT" 2> "$RUNNER_TEMP/mes-stderr.txt"
+        CODE=$?
+        cat "$RUNNER_TEMP/mes-stderr.txt" >&2
+
+        echo "exit-code=$CODE" >> "$GITHUB_OUTPUT"
+        echo "json-report=$REPORT" >> "$GITHUB_OUTPUT"
+
+        REPORT="$REPORT" node -e '
+          const fs = require("fs");
+          const report = JSON.parse(fs.readFileSync(process.env.REPORT, "utf8"));
+          const lines = [
+            "## MES Check: " + report.status,
+            "",
+            "Target: `" + report.dir + "`",
+            "",
+            "| Check | Status | Detail |",
+            "| --- | --- | --- |",
+            ...report.checks.map((c) => "| " + c.name + " | " + c.status + " | " + String(c.detail).replaceAll("|", "\\|") + " |"),
+            "",
+          ];
+          const text = lines.join("\n");
+          console.log(text);
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, text + "\n");
+        '
+
+        if [ "$CODE" -ne 0 ] && [ "$MES_FAIL_STEP" = "true" ]; then
+          echo "::error::MES Check failed with exit code $CODE. See the job summary and the json-report output."
+          exit "$CODE"
+        fi
+        exit 0
