@@ -210,7 +210,7 @@ a:hover { color: var(--color-teal-hover); }
 @media (max-width: 640px) {
   .header-inner { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2-5); padding: var(--space-2-5) var(--space-4); }
   .brand { order: 1; }
-  .header-menu { order: 2; margin-left: auto; }
+  .header-menu summary { order: 2; margin-left: auto; }
   .site-nav a { white-space: nowrap; }
 }
 @media (max-width: 560px) {
