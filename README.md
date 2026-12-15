@@ -8,6 +8,7 @@
   <img src="https://img.shields.io/badge/Platform-Android_%7C_iOS-3DDC84" alt="Platform: Android and iOS">
   <img src="https://img.shields.io/badge/Stacks-Expo_%7C_Capacitor_%7C_Native_%7C_Flutter-4630EB?logo=expo&amp;logoColor=white" alt="Stacks: Expo, Capacitor, native, Flutter">
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-2DD4BF" alt="PRs welcome"></a>
+  <a href="https://github.com/marketplace/actions/mobile-engineering-standards-doctor"><img src="https://img.shields.io/badge/GitHub_Marketplace-2DD4BF?style=for-the-badge&amp;logo=github&amp;logoColor=0B1220" alt="GitHub Marketplace listing"></a>
   <a href="https://logismikolabs.github.io/"><img src="https://img.shields.io/badge/by-Logismiko_Labs-0B1220?logo=github&logoColor=2DD4BF" alt="by Logismiko Labs"></a>
 </p>
 
@@ -222,6 +223,8 @@ one for your stack and mirror its gates in your own project files.
 None of that copying is needed to use the doctor or the skill.
 
 #### Or use the GitHub Action
+
+Listed on the [GitHub Marketplace](https://github.com/marketplace/actions/mobile-engineering-standards-doctor).
 
 The doctor also runs as the Mobile Engineering Standards Doctor
 composite GitHub Action defined by [`action.yml`](action.yml) in this
