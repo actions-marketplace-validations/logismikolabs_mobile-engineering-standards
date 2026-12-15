@@ -8,6 +8,7 @@ Redirects stay permanently: an old link must keep working.
 
 ```text
 https://logismikolabs.github.io/mobile-engineering-standards/
+https://logismikolabs.github.io/mobile-engineering-standards/calculator/
 https://logismikolabs.github.io/mobile-engineering-standards/changelog/
 https://logismikolabs.github.io/mobile-engineering-standards/docs/agents/
 https://logismikolabs.github.io/mobile-engineering-standards/docs/core/accessibility/
