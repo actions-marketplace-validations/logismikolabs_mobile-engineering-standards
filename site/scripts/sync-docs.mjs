@@ -54,9 +54,14 @@ function describe(body) {
   const lines = body.split('\n');
   const para = [];
   let seenText = false;
+  let skippingStatus = false;
   for (const line of lines) {
     const t = line.trim();
     if (!seenText && t.startsWith('#')) continue;
+    // Stack files open with a Status paragraph (sometimes wrapped over
+    // several lines); describe from the next paragraph.
+    if (!seenText && !skippingStatus && /^Status:/i.test(t)) { skippingStatus = true; continue; }
+    if (skippingStatus) { if (!t) skippingStatus = false; continue; }
     if (!t) { if (seenText) break; else continue; }
     if (t.startsWith('```') || t.startsWith('|') || t.startsWith('<')) break;
     seenText = true;
@@ -120,7 +125,9 @@ for (const s of sources) {
   const raw = readFileSync(s.abs, 'utf8');
   const titleMatch = raw.match(/^#\s+(.+)$/m);
   const title = titleMatch ? titleMatch[1].trim() : slugTitle(s.slug);
-  let body = titleMatch ? raw.replace(/^#\s+.+\n/, '') : raw;
+  // [^\n] rather than .+ so the strip also works on CRLF checkouts,
+  // where . excludes \r and the heading would survive into the body.
+  let body = titleMatch ? raw.replace(/^#\s+[^\n]*\n/, '') : raw;
   body = rewriteLinks(body, s.rel);
   const frontmatter = [
     '---',
