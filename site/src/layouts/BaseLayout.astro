@@ -84,7 +84,7 @@ const websiteLd = {
           <img src={u('favicon.svg')} alt="" width="32" height="32" />
           <span>Mobile Engineering Standards</span>
         </a>
-        <details class="header-menu"><summary>Menu</summary><nav class="site-nav" aria-label="Primary">
+        <input type="checkbox" id="mes-nav-toggle" class="nav-toggle" aria-label="Toggle navigation menu"><label for="mes-nav-toggle" class="nav-toggle-btn">Menu</label><nav class="site-nav" aria-label="Primary">
           <a href={u('overview/')} aria-current={Astro.url.pathname.includes('/overview') ? 'page' : undefined}>Overview</a>
           <a href={u('quickstart/')} aria-current={Astro.url.pathname.includes('/quickstart') ? 'page' : undefined}>Quick start</a>
           <a href={u('calculator/')} aria-current={Astro.url.pathname.includes('/calculator') ? 'page' : undefined}>Budget calculator</a>
@@ -93,7 +93,7 @@ const websiteLd = {
           <a href={u('guides/stacks/')} aria-current={Astro.url.pathname.includes('/guides/stacks') || Astro.url.pathname.includes('/docs/stacks') ? 'page' : undefined}>Stacks</a>
           <a href={u('search/')} aria-current={Astro.url.pathname.includes('/search') ? 'page' : undefined}>Search <kbd class="kbd-hint" aria-hidden="true">Ctrl+K</kbd></a>
           <a class="nav-github" href="https://github.com/logismikolabs/mobile-engineering-standards" rel="noopener">GitHub</a>
-        </nav></details>
+        </nav>
       </div>
     </header>
     <main id="main">
