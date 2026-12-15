@@ -1,5 +1,5 @@
 name: "MES Check"
-description: "Run Mobile Engineering Standards doctor checks (config, dependencies, assets, size, secrets, permissions, build) as a CI gate and job summary."
+description: "Run Mobile Engineering Standards doctor checks (deps, assets, size, secrets, permissions, build) as a CI gate."
 author: "Logismiko Labs"
 
 branding:
