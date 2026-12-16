@@ -70,8 +70,8 @@ function pngInfo(buf) {
   let hasTrns = false, off = 8;
   while (off + 12 <= buf.length) {
     const len = buf.readUInt32BE(off); const type = buf.subarray(off + 4, off + 8).toString('ascii');
-    if (type === 'tRNS') hasTrns = true;
-    if (type === 'IHDR') break;
+    if (type === 'tRNS') { hasTrns = true; break; }
+    if (type === 'IDAT') break;
     off += 12 + len;
   }
   return { width, height, transparent: colorType === 4 || colorType === 6 || hasTrns };

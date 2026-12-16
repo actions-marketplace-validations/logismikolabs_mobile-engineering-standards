@@ -78,6 +78,9 @@ if (!skip('config')) {
       checks.push({ name: 'config', status: 'passed', detail: `loaded ${configPath}` });
     } catch (e) {
       console.error(`Cannot parse quality gates config ${configPath}: ${e.message}`);
+      if (opts.json) {
+        console.log(JSON.stringify({ tool: 'mes-check', status: 'error', dir, config: configPath, checks: [{ name: 'config', status: 'failed', detail: `Cannot parse quality gates config: ${e.message}` }] }, null, 2));
+      }
       process.exit(3);
     }
   } else {

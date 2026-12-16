@@ -114,6 +114,38 @@ test('unused scan warns by default and fails in strict mode', () => {
   assert.equal(strict.status, 1);
 });
 
+test('validator detects transparency on palette PNGs via tRNS', () => {
+  const s = sandbox();
+  const crc32 = (buf) => {
+    let c = 0xffffffff;
+    for (const b of buf) { c ^= b; for (let i = 0; i < 8; i++) c = c & 1 ? (c >>> 1) ^ 0xedb88320 : c >>> 1; }
+    return (c ^ 0xffffffff) >>> 0;
+  };
+  const chunk = (type, data) => {
+    const len = Buffer.alloc(4); len.writeUInt32BE(data.length, 0);
+    const tb = Buffer.from(type, 'ascii');
+    const cb = Buffer.alloc(4); cb.writeUInt32BE(crc32(Buffer.concat([tb, data])), 0);
+    return Buffer.concat([len, tb, data, cb]);
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(4, 0); ihdr.writeUInt32BE(4, 4); ihdr[8] = 8; ihdr[9] = 3;
+  const raw = Buffer.alloc(4 * 5);
+  for (let y = 0; y < 4; y++) raw.fill(0, y * 5, y * 5 + 5);
+  const png = Buffer.concat([
+    Buffer.from('89504e470d0a1a0a', 'hex'),
+    chunk('IHDR', ihdr),
+    chunk('PLTE', Buffer.from([255, 0, 0])),
+    chunk('tRNS', Buffer.from([128])),
+    chunk('IDAT', Buffer.from([0x78, 0x9c, 0x63, 0x60, 0x60, 0x60, 0x00, 0x00, 0x02, 0x00, 0x01])),
+    chunk('IEND', Buffer.alloc(0)),
+  ]);
+  writeFileSync(join(s.dir, 'palette.png'), png);
+  const man = s.manifest([{ id: 'p', file: 'palette.png', transparent: true }]);
+  const r = s.run(val, [man, '--json']);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.deepEqual(JSON.parse(r.stdout).errors, []);
+});
+
 test('corrupt manifest exits 3; bad usage exits 2', () => {
   const s = sandbox();
   writeFileSync(join(s.dir, 'assets-manifest.json'), '{broken');
