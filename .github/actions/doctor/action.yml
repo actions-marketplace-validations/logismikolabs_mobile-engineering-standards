@@ -31,12 +31,18 @@ runs:
         node-version: "26"
     - name: Run MES doctor
       shell: bash
+      env:
+        MES_DIR: ${{ inputs.dir }}
+        MES_ARTIFACT: ${{ inputs.artifact }}
+        MES_STORE_SIZE: ${{ inputs.store-size-bytes }}
+        MES_VERSION: ${{ inputs.version }}
+        MES_EXTRA_ARGS: ${{ inputs.extra-args }}
       run: |
-        ARGS=(doctor --dir "${{ inputs.dir }}")
-        if [ -n "${{ inputs.artifact }}" ]; then ARGS+=(--artifact "${{ inputs.artifact }}"); fi
-        if [ -n "${{ inputs.store-size-bytes }}" ]; then ARGS+=(--store-size-bytes "${{ inputs.store-size-bytes }}"); fi
-        if [ -n "${{ inputs.extra-args }}" ]; then
-          read -r -a EXTRA <<< "${{ inputs.extra-args }}"
+        ARGS=(doctor --dir "$MES_DIR")
+        if [ -n "$MES_ARTIFACT" ]; then ARGS+=(--artifact "$MES_ARTIFACT"); fi
+        if [ -n "$MES_STORE_SIZE" ]; then ARGS+=(--store-size-bytes "$MES_STORE_SIZE"); fi
+        if [ -n "$MES_EXTRA_ARGS" ]; then
+          read -r -a EXTRA <<< "$MES_EXTRA_ARGS"
           ARGS+=("${EXTRA[@]}")
         fi
-        npx -y --package="https://github.com/logismikolabs/mobile-engineering-standards/releases/download/${{ inputs.version }}/logismikolabs-mes-${{ inputs.version }}.tgz" mes "${ARGS[@]}"
+        npx -y --package="https://github.com/logismikolabs/mobile-engineering-standards/releases/download/${MES_VERSION}/logismikolabs-mes-${MES_VERSION}.tgz" mes "${ARGS[@]}"

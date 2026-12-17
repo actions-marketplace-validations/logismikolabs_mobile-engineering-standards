@@ -53,7 +53,7 @@ Current release: v0.1.0. Run it without installing:
 | `mes assets <manifest>` | `validate-assets.mjs` below |
 | `mes assets-generate <spec> --out <dir>` | `generate-assets.mjs` below |
 | `mes sbom [options]` | `sbom.mjs` below |
-| `mes datasafety [options]` | `data-safety-draft.mjs` above |
+| `mes datasafety [options]` | `data-safety-draft.mjs` in this document |
 | `mes skill install [--force] [--dry-run]` | Installs the bundled `mobile-engineering-standards` agent skill to the global agents location, `~/.agents/skills/mobile-engineering-standards/` |
 | `mes init [--dir <path>] [--tier simple\|medium\|custom] [--artifact <path>] [--force]` | Writes the project's `quality-gates.json` for the tier (refuses overwrite without `--force`); with `--artifact`, also records the first size baseline |
 

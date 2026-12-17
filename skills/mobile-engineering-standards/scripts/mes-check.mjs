@@ -78,6 +78,9 @@ if (!skip('config')) {
       checks.push({ name: 'config', status: 'passed', detail: `loaded ${configPath}` });
     } catch (e) {
       console.error(`Cannot parse quality gates config ${configPath}: ${e.message}`);
+      if (opts.json) {
+        console.log(JSON.stringify({ tool: 'mes-check', status: 'error', dir, config: configPath, checks: [{ name: 'config', status: 'failed', detail: `Cannot parse quality gates config: ${e.message}` }] }, null, 2));
+      }
       process.exit(3);
     }
   } else {
@@ -132,11 +135,12 @@ if (!skip('size')) {
 } else checks.push({ name: 'size', status: 'skipped', detail: 'skipped by --skip' });
 
 // --- Secrets scan -------------------------------------------------------------------
+const MAX_SCAN_FILES = 20000;
 function* walkFiles(rootDir) {
   const skipDirs = new Set(['node_modules', '.git', 'dist', 'build', '.expo', 'Pods']);
   const stack = [rootDir];
   let scanned = 0;
-  while (stack.length && scanned < 4000) {
+  while (stack.length && scanned < MAX_SCAN_FILES) {
     const d = stack.pop();
     let entries;
     try { entries = readdirSync(d, { withFileTypes: true }); } catch { continue; }
@@ -146,7 +150,9 @@ function* walkFiles(rootDir) {
       else if (e.isFile()) { scanned++; yield p; }
     }
   }
+  walkFiles.truncated = scanned >= MAX_SCAN_FILES;
 }
+walkFiles.truncated = false;
 const SECRET_PATTERNS = [
   { name: 'private key block', re: /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/ },
   { name: 'AWS access key id', re: /\bAKIA[0-9A-Z]{16}\b/ },
@@ -181,7 +187,7 @@ if (!skip('secrets')) {
   }
   checks.push(hits.length
     ? { name: 'secrets', status: 'failed', detail: `possible committed credentials: ${hits.join('; ')}` }
-    : { name: 'secrets', status: 'passed', detail: 'no credential patterns in scanned source files' });
+    : { name: 'secrets', status: 'passed', detail: `no credential patterns in scanned source files${walkFiles.truncated ? ` (scan truncated at ${MAX_SCAN_FILES} files)` : ''}` });
 } else checks.push({ name: 'secrets', status: 'skipped', detail: 'skipped by --skip' });
 
 // --- Permissions ----------------------------------------------------------------------

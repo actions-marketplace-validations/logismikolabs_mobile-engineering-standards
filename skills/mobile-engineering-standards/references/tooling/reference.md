@@ -14,18 +14,26 @@ scripts below against the project and one quality gates config.
 Usage: `node scripts/mes-check.mjs [--dir <path>] [--config <path>] [--artifact <path>] [--store-size-bytes <n>] [--app-id <id>] [--links] [--project-check] [--skip <list>] [--json]`
 
 Checks: config (`quality-gates.json` parses when present; absent is
-skipped), deps (`check-dependencies.mjs`), assets (`validate-assets.mjs`
-when `assets-manifest.json` exists), size (`size-report.mjs --check
---strict` using `--threshold` and `--max-store-bytes` from the config
-when an `--artifact` is supplied), secrets (pattern scan for private
-keys, cloud access keys, live API keys, and hardcoded credentials in
-source files; placeholder values are ignored), permissions (Android
-manifest permission inventory with sensitive permissions reported as
-warnings, iOS usage-description inventory), build (Gradle release
-minify/shrink flag hygiene; explicit `false` values warn), expo (`expo-doctor` when
-installed in the project), links (only with `--links` and a sibling
-`check-links.mjs`), and project (`npm run check` only with
-`--project-check`). Missing optional inputs skip, they do not fail.
+skipped), deps (`check-dependencies.mjs`; skipped for native Gradle
+projects without `package.json`, where the npm policy does not apply),
+assets (`validate-assets.mjs` when `assets-manifest.json` exists),
+size (`size-report.mjs --check --strict` using `--threshold` and
+`--max-store-bytes` from the config when an `--artifact` is supplied),
+secrets (pattern scan for private keys, cloud access keys, live API
+keys, and hardcoded credentials in source files; placeholder values
+are ignored), permissions (Android manifest permission inventory with
+sensitive permissions, cleartext traffic, debuggable builds, backup
+without rules, unverified https deep links, and exported components
+without a permission guard reported as warnings; the MAIN/LAUNCHER
+entry point required by Android 12+ is exempt from the exported
+count; iOS usage-description, arbitrary-loads, and background-mode
+inventory), build (Gradle release minify/shrink flag hygiene in both
+Groovy (`minifyEnabled`, `shrinkResources`) and Kotlin DSL
+(`isMinifyEnabled`, `isShrinkResources`) spellings; explicit `false`
+values warn), expo (`expo-doctor` when installed in the project),
+links (only with `--links` and a sibling `check-links.mjs`), and
+project (`npm run check` only with `--project-check`). Missing
+optional inputs skip, they do not fail.
 Exit codes: 0 all run checks passed, 1 any check failed, 2 usage,
 3 config IO or parse error.
 
@@ -45,7 +53,7 @@ Current release: v0.1.0. Run it without installing:
 | `mes assets <manifest>` | `validate-assets.mjs` below |
 | `mes assets-generate <spec> --out <dir>` | `generate-assets.mjs` below |
 | `mes sbom [options]` | `sbom.mjs` below |
-| `mes datasafety [options]` | `data-safety-draft.mjs` above |
+| `mes datasafety [options]` | `data-safety-draft.mjs` in this document |
 | `mes skill install [--force] [--dry-run]` | Installs the bundled `mobile-engineering-standards` agent skill to the global agents location, `~/.agents/skills/mobile-engineering-standards/` |
 | `mes init [--dir <path>] [--tier simple\|medium\|custom] [--artifact <path>] [--force]` | Writes the project's `quality-gates.json` for the tier (refuses overwrite without `--force`); with `--artifact`, also records the first size baseline |
 

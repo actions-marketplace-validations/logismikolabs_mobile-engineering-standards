@@ -94,7 +94,7 @@ or an EAS macOS builder.
 | `src/ui/StateViews.tsx` | Loading, error, and empty states used by every screen |
 | `src/features/example/` | Sample screen exercising db, secure storage, and states |
 | `__tests__/` | Logger redaction, env validation, network retry behavior |
-| `scripts/` | `size-report.mjs`, `check-dependencies.mjs` (copied from standards templates) |
+| `scripts/` | `mes-check.mjs`, `size-report.mjs`, `check-dependencies.mjs`, `validate-assets.mjs` (copied from standards templates) |
 | `eas.json` | Development, preview, and production profiles (AAB for Android) |
 
 ## Deliberate omissions

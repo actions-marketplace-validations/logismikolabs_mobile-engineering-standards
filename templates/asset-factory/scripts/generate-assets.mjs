@@ -14,7 +14,7 @@
 // Exit codes: 0 ok | 2 usage/validation error | 3 IO/parse error.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
-import { join, resolve, dirname, basename } from 'node:path';
+import { join, resolve, dirname, basename, sep } from 'node:path';
 
 const args = process.argv.slice(2);
 let specPath = null, outDir = null, manifestOut = null;
@@ -150,7 +150,8 @@ for (const a of spec.assets) {
   const buf = a.type === 'svg'
     ? Buffer.from(renderSvg({ width: w, height: h, background, foreground, shape, seed: a.seed }), 'utf8')
     : encodePng(rasterize({ width: w, height: h, background, foreground, shape, seed: a.seed }), w, h);
-  const outPath = join(resolve(outDir), a.output);
+  const outPath = resolve(outDir, a.output);
+  if (!outPath.startsWith(resolve(outDir) + sep)) fail(`output "${a.output}" escapes the output directory.`);
   mkdirSync(dirname(outPath), { recursive: true });
   writeFileSync(outPath, buf);
   entries.push({

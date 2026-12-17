@@ -87,7 +87,7 @@ function rewriteLinks(body, sourceRel) {
       const [pathPart, anchor] = target.split('#');
       if (!pathPart) return m;
       const resolved = posix.normalize(posix.join(sourceDir, decodeURIComponent(pathPart)));
-      const slug = syncedByRel.get(resolved.replace(/\.md$/, '.md')) || syncedByRel.get(resolved);
+      const slug = syncedByRel.get(resolved);
       if (slug) {
         return `[${text}](${BASE}/docs/${slug}/${anchor ? `#${anchor}` : ''})`;
       }

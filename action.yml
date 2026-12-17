@@ -42,7 +42,7 @@ inputs:
   node-version:
     description: "Node.js version used to run the bundled check scripts."
     required: false
-    default: "24"
+    default: "26"
   fail-step:
     description: "Fail the step when any run check fails ('true'), or only report ('false'). The exit-code output always carries the doctor result."
     required: false
@@ -60,7 +60,7 @@ runs:
   using: "composite"
   steps:
     - name: Set up Node.js
-      uses: actions/setup-node@v7
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
       with:
         node-version: ${{ inputs.node-version }}
 

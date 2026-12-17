@@ -60,10 +60,16 @@ function initProject(args) {
   let force = false;
   for (let i = 0; i < args.length; i++) {
     const a = args[i];
-    if (a === '--dir') dir = args[++i];
-    else if (a === '--tier') tier = args[++i];
-    else if (a === '--artifact') artifact = args[++i];
-    else if (a === '--force') force = true;
+    if (a === '--dir' || a === '--tier' || a === '--artifact') {
+      const value = args[++i];
+      if (value === undefined) {
+        console.error(`Missing value for ${a}`);
+        process.exit(2);
+      }
+      if (a === '--dir') dir = value;
+      else if (a === '--tier') tier = value;
+      else artifact = value;
+    } else if (a === '--force') force = true;
     else { console.error(`Unknown init option: ${a}\n\nUsage: mes init [--dir <path>] [--tier simple|medium|custom] [--artifact <path>] [--force]`); process.exit(2); }
   }
   if (!(tier in TIER_BYTES)) {
@@ -114,7 +120,14 @@ function installSkill(args) {
   let dryRun = false;
   for (let i = 0; i < rest.length; i++) {
     const a = rest[i];
-    if (a === '--target') target = rest[++i];
+    if (a === '--target') {
+      const value = rest[++i];
+      if (value === undefined) {
+        console.error('Missing value for --target');
+        process.exit(2);
+      }
+      target = value;
+    }
     else if (a === '--force') force = true;
     else if (a === '--dry-run') dryRun = true;
     else { console.error(`Unknown skill install option: ${a}

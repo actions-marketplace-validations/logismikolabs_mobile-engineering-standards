@@ -42,7 +42,7 @@
 //
 // Bundled in the mes CLI (mes size). No dependencies. Node >= 22.
 import { statSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { basename, resolve } from 'node:path';
+import { basename, extname, resolve } from 'node:path';
 
 const HELP = `Usage: node size-report.mjs <artifact> [--baseline|--check] [options]
 
@@ -182,7 +182,7 @@ if (!stat.isFile() || stat.size === 0) {
   fail(EXIT.USAGE, `Invalid artifact (missing, not a file, or empty): ${opts.file}`, opts.json);
 }
 
-const ext = opts.file.slice(opts.file.lastIndexOf('.')).toLowerCase();
+const ext = extname(opts.file).toLowerCase();
 const artifactType = opts.artifactType || EXT_TYPE[ext];
 if (!artifactType || !TYPE_PLATFORM[artifactType]) {
   fail(EXIT.USAGE, `Cannot infer artifact type from "${opts.file}". Pass --artifact-type one of: ${Object.keys(TYPE_PLATFORM).join(', ')}`, opts.json);
@@ -229,7 +229,7 @@ if (existsSync(baselinePath)) {
     store = { schemaVersion: 2, baselines: parsed.baselines };
   } else if (parsed && Number.isFinite(parsed.bytes) && typeof parsed.file === 'string') {
     // V1 single entry: migrate under the key its file extension implies.
-    const lExt = parsed.file.slice(parsed.file.lastIndexOf('.')).toLowerCase();
+    const lExt = extname(parsed.file).toLowerCase();
     const lType = EXT_TYPE[lExt];
     warnings.push('v1 baseline migrated in memory; it will be rewritten in v2 format on the next --baseline.');
     if (lType) {
