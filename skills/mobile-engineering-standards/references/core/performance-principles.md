@@ -17,6 +17,12 @@ Reference devices: a Galaxy A15 class Android phone, and an iPhone 12 for
 iOS. Games and media heavy apps declare a custom budget in the project
 README instead of pretending these fit.
 
+Budget arithmetic note: the tooling compares against 15 and 25 MiB
+(15,728,640 and 26,214,400 bytes, matching the `tiersMiB` field in
+`quality-gates.json`), while store consoles usually display decimal MB.
+Treat the numbers above as the ceiling in the unit the console reports
+and pin the exact byte budget in your project config.
+
 ## Measurement rules
 
 - Measure real release builds on a physical reference device. Never claim

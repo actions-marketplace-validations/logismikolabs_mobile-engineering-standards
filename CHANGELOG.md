@@ -24,5 +24,5 @@ this file is the plain-text record for repository browsers.
   synced from repository Markdown on every deploy.
 - GitHub Action: the doctor also runs as the
   [Mobile Engineering Standards Doctor](https://github.com/logismikolabs/mobile-engineering-standards)
-  composite action (`@v1`), with the same checks, a job-summary table,
+  composite action (`@v0.1.0`), with the same checks, a job-summary table,
   and `exit-code` / `json-report` outputs.

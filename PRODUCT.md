@@ -52,11 +52,12 @@ zero-copy distribution through GitHub Releases.
   Markdown at build time, deployed to GitHub Pages with search, SEO
   metadata, sitemap, and URL drift checks.
 - `mes` CLI (package `@logismikolabs/mes`, current version 0.1.0):
-  `doctor`, `size`, `deps`, `assets`, `assets-generate`, `sbom`, and
-  `skill install`. Zero runtime dependencies, Node 22 or newer.
+  `doctor`, `size`, `deps`, `assets`, `assets-generate`, `sbom`,
+  `datasafety`, `init`, and `skill install`. Zero runtime dependencies,
+  Node 22 or newer.
 - Agent skill: `SKILL.md` workflow (detect stack, read the relevant
   bundled references, run the doctor, fix in priority order, verify by
-  rerun) with 33 bundled reference documents and the doctor scripts.
+  rerun) with 37 bundled reference documents and the doctor scripts.
 - Distribution is GitHub Releases only (CLI tarball plus packaged skill
   zip). Adoption involves no manual copying of standards files or
   scripts into a project.
@@ -85,8 +86,7 @@ social preview).
 - Capacitor pilot record at `stacks/capacitor-pilot.md`: signed AAB and
   APK, on-device install, cold starts, and a bundletool store delivery
   size estimate (18,833,347 bytes) for Universal TV Remote 1.1.8.
-- Tooling test suites beside every script (47 tests at last full run)
-  and website critique snapshots under `.impeccable/critique/`.
+- Tooling test suites beside every script (66 tests at last full run).
 - Absences future work must not fabricate: no iOS pilot evidence, no
   reference-device cold-start evidence for Capacitor, no customer
   testimonials, benchmarks, pricing, or licensing claims.

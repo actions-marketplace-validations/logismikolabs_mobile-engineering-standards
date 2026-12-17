@@ -21,11 +21,17 @@ jobs:
           for f in $(find templates -name '*.json' -type f); do
             python3 -m json.tool "$f" > /dev/null && echo "OK $f"
           done
+      - name: Validate quality-gates template against its schema constraints
+        run: |
+          node -e "const d=require('./templates/quality-gates.json');const schema=require('./templates/quality-gates.schema.json');const dateRe=new RegExp(schema.properties.exceptions.items.properties.reviewDate.pattern);for(const [i,e] of (d.exceptions??[]).entries()){if(e.reviewDate!==undefined&&!dateRe.test(e.reviewDate)){console.error('exceptions['+i+'].reviewDate '+e.reviewDate+' does not match '+dateRe);process.exit(1)}}console.log('quality-gates OK')"
       - name: Validate iOS privacy manifest template
         run: python3 -c "import plistlib; plistlib.load(open('templates/ios/PrivacyInfo.xcprivacy','rb')); print('plist OK')"
       - name: Validate workflow YAML templates
         run: |
           python3 -c "import yaml,glob; [yaml.safe_load(open(f)) for f in glob.glob('templates/**/*.yml', recursive=True)+glob.glob('.github/workflows/*.yml')]; print('YAML OK')"
+      - name: Validate composite action manifests
+        run: |
+          python3 -c "import yaml; yaml.safe_load(open('action.yml')); yaml.safe_load(open('.github/actions/doctor/action.yml')); print('action YAML OK')"
       - name: Check script syntax
         run: |
           node --check templates/scripts/size-report.mjs
@@ -47,6 +53,23 @@ jobs:
           diff skills/mobile-engineering-standards/SKILL.md cli/skill/SKILL.md
           diff -r skills/mobile-engineering-standards/references cli/skill/references
           diff -r skills/mobile-engineering-standards/scripts cli/skill/scripts
+      - name: Verify bundled references match their sources
+        run: |
+          for d in core platforms stacks tooling release; do
+            diff -r "$d" "skills/mobile-engineering-standards/references/$d"
+            diff -r "$d" "cli/skill/references/$d"
+          done
+          for s in mes-check.mjs size-report.mjs check-dependencies.mjs sbom.mjs data-safety-draft.mjs; do
+            diff "templates/scripts/$s" "cli/skill/scripts/$s"
+          done
+          diff templates/asset-factory/scripts/validate-assets.mjs cli/skill/scripts/validate-assets.mjs
+          diff templates/asset-factory/scripts/generate-assets.mjs cli/skill/scripts/generate-assets.mjs
+          diff .github/scripts/check-links.mjs cli/scripts/check-links.mjs
+          diff .github/scripts/check-links.mjs cli/skill/scripts/check-links.mjs
+          diff .github/scripts/check-links.mjs skills/mobile-engineering-standards/scripts/check-links.mjs
+      - name: Verify release version references match cli/package.json
+        run: |
+          node -e "const fs=require('fs');const v=require('./cli/package.json').version;const files=['README.md','cli/README.md','tooling/reference.md','tooling/ci-gates.md','site/src/pages/index.astro','.github/actions/doctor/action.yml'];const missing=files.filter(f=>!fs.readFileSync(f,'utf8').includes('v'+v));if(missing.length){console.error('Missing v'+v+' in: '+missing.join(', '));process.exit(1)}console.log('version references OK ('+v+')')"
       - name: Test size-report, dependency checker, SBOM generator, mes-check, and CLI
         run: |
           node --check templates/scripts/check-dependencies.mjs
@@ -59,6 +82,7 @@ jobs:
           node --check templates/asset-factory/scripts/generate-assets.mjs
           node --test templates/asset-factory/scripts/asset-factory.test.mjs
           node templates/asset-factory/scripts/validate-assets.mjs templates/asset-factory/examples/assets-manifest.json
+          node templates/expo-starter/scripts/validate-assets.mjs templates/expo-starter/assets-manifest.json
       - name: Smoke-test size-report.mjs
         run: bash .github/scripts/smoke-test.sh
       - name: Check internal Markdown links
@@ -71,6 +95,42 @@ jobs:
             exit 1
           fi
           echo "no em dashes"
+
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - name: Install site dependencies
+        working-directory: site
+        run: npm ci
+      - name: Build site
+        working-directory: site
+        run: npm run build
+      - name: Verify committed URL list matches the build
+        working-directory: site
+        run: node scripts/generate-url-list.mjs --check
+
+  expo-starter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 26
+      - name: Install starter dependencies
+        working-directory: templates/expo-starter
+        run: npm install --no-audit --no-fund --package-lock=false
+      - name: Typecheck, lint, and test the starter
+        working-directory: templates/expo-starter
+        run: |
+          npm run typecheck
+          npm run lint
+          npm test -- --ci --watchAll=false
 
   action-smoke:
     runs-on: ubuntu-latest

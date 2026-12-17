@@ -9,8 +9,9 @@ concise, measurable, deterministic, and copy-paste ready.
 - **Every claim must be checkable.** If a change asserts a performance or
   size rule, it should be verifiable from a release build or a device.
   Targets are labeled as targets.
-- **Keep `AGENTS.md` condensed.** It gets copied into other projects and
-  read by agents; detail belongs in the linked topic docs.
+- **Keep `AGENTS.md` condensed.** Agents read it directly and other
+  projects may summarize it in their own agent instructions; detail
+  belongs in the linked topic docs.
 - **No manual copy-paste adoption flow.** User-facing docs (`README.md`,
   website quick start, `tooling/`) must route users through the CLI
   (`npx` release tarball) and the installed skill, never through copying

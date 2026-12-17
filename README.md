@@ -232,7 +232,7 @@ repo, so a workflow needs no tarball URL, no global install, and no
 shell wiring of your own:
 
 ```yaml
-- uses: logismikolabs/mobile-engineering-standards@v1
+- uses: logismikolabs/mobile-engineering-standards@v0.1.0
   with:
     dir: .
     # artifact: artifacts/app.aab        # size-check a release artifact
@@ -247,10 +247,9 @@ summary, and exposes two outputs: `exit-code` (0 pass, 1 a check failed,
 2 usage, 3 IO or parse error) and `json-report` (path to the
 machine-readable report on the runner, for upload as a workflow
 artifact). By default the step fails when a check fails; set
-`fail-step: "false"` to report only. Pin the action by major tag
-(`@v1`, the Marketplace release line) or by fixed version (`@v1.0.0`),
-the same way you pin the doctor tarball above, so local and CI runs
-stay identical.
+`fail-step: "false"` to report only. Pin the action by the release tag
+(`@v0.1.0`), the same way you pin the doctor tarball above, so local and
+CI runs stay identical.
 
 ## How a release is gated
 
