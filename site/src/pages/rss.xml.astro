@@ -1,0 +1,43 @@
+---
+import { getCollection } from 'astro:content';
+
+const base = (import.meta.env.BASE_URL || '').replace(/\/$/, '');
+const siteRoot = String(Astro.site).replace(/\/$/, '');
+
+const entries = await getCollection('docs');
+const sorted = [...entries].sort((a, b) => {
+  const da = new Date(a.data.publishedDate ?? a.data.lastModified ?? '2026-12-17').getTime();
+  const db = new Date(b.data.publishedDate ?? b.data.lastModified ?? '2026-12-17').getTime();
+  return db - da;
+});
+
+const rssDate = (d?: string) => {
+  if (!d) return new Date().toUTCString();
+  return new Date(d).toUTCString();
+};
+
+const latestDate = sorted[0]?.data.publishedDate ?? sorted[0]?.data.lastModified ?? '2026-12-17';
+---
+
+<?xml version="1.0" encoding="UTF-8" ?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Mobile Engineering Standards</title>
+    <link>{`${siteRoot}${base}/`}</link>
+    <description>Measurable production standards for mobile apps on Android and iOS: universal budgets, platform rules, five stack tracks, enforceable tooling, and a verified Expo starter.</description>
+    <lastBuildDate>{rssDate(latestDate)}</lastBuildDate>
+    <language>en-US</language>
+    <atom:link href={`${siteRoot}${base}/rss.xml`} rel="self" type="application/rss+xml" />
+    {sorted.map((entry) => (
+      <item>
+        <title>{entry.data.title}</title>
+        <link>{`${siteRoot}${base}/docs/${entry.id}/`}</link>
+        <guid isPermaLink="true">{`${siteRoot}${base}/docs/${entry.id}/`}</guid>
+        <pubDate>{rssDate(entry.data.publishedDate)}</pubDate>
+        <description>{entry.data.description}</description>
+        <author>logismikolabs@gmail.com (Logismiko Labs)</author>
+        {entry.data.category && <category>{entry.data.category}</category>}
+      </item>
+    ))}
+  </channel>
+</rss>

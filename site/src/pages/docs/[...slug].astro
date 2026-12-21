@@ -79,6 +79,8 @@ const structuredData = {
   '@type': 'TechArticle',
   headline: entry.data.title,
   description: entry.data.description,
+  datePublished: entry.data.publishedDate ?? '2026-12-17',
+  dateModified: entry.data.publishedDate ?? '2026-12-17',
   inLanguage: 'en',
   isPartOf: { '@type': 'WebSite', name: 'Mobile Engineering Standards', url: `${siteRoot}${base}/` },
   ...(sourceUrl ? { sameAs: sourceUrl } : {}),
