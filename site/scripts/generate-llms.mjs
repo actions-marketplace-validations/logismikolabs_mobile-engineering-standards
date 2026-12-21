@@ -13,7 +13,7 @@ const docsRoot = join(siteRoot, 'src', 'content', 'docs');
 const configText = readFileSync(join(siteRoot, 'astro.config.mjs'), 'utf8');
 const siteMatch = configText.match(/site:\s*['"]([^'"]+)['"]/);
 const baseMatch = configText.match(/base:\s*['"]([^'"]+)['"]/);
-const SITE = ((siteMatch ? siteMatch[1] : 'https://logismikolabs.github.io') + (baseMatch ? baseMatch[1] : '')).replace(/\/$/, '');
+const SITE = ((siteMatch ? siteMatch[1] : 'https://logismikolabs.com') + (baseMatch ? baseMatch[1] : '')).replace(/\/$/, '');
 
 function walk(dir) {
   const out = [];

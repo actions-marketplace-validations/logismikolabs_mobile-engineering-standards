@@ -2,9 +2,9 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
 // Published as a GitHub Pages project site:
-// https://logismikolabs.github.io/mobile-engineering-standards/
+// https://logismikolabs.com/mobile-engineering-standards/
 export default defineConfig({
-  site: 'https://logismikolabs.github.io',
+  site: 'https://logismikolabs.com',
   base: '/mobile-engineering-standards',
   trailingSlash: 'always',
   // Permanent redirects for any page that moves. URLS.md is the committed
