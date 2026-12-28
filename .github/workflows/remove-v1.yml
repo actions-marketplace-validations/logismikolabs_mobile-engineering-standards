@@ -1,0 +1,28 @@
+name: Remove v1 tags
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/remove-v1.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  remove:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Delete the v1.0.0 release and the v1 and v1.0.0 tags
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view v1.0.0 -R "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release delete v1.0.0 -R "${{ github.repository }}" --yes
+          fi
+          for tag in v1.0.0 v1; do
+            if gh api "repos/${{ github.repository }}/git/refs/tags/$tag" >/dev/null 2>&1; then
+              gh api -X DELETE "repos/${{ github.repository }}/git/refs/tags/$tag"
+            fi
+          done
