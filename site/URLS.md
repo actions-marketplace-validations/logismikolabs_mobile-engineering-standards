@@ -58,5 +58,6 @@ https://logismikolabs.com/mobile-engineering-standards/guides/templates/
 https://logismikolabs.com/mobile-engineering-standards/guides/tooling/
 https://logismikolabs.com/mobile-engineering-standards/overview/
 https://logismikolabs.com/mobile-engineering-standards/quickstart/
+https://logismikolabs.com/mobile-engineering-standards/rss.xml/
 https://logismikolabs.com/mobile-engineering-standards/search/
 ```
