@@ -23,7 +23,7 @@ const latestDate = sorted[0]?.data.publishedDate ?? sorted[0]?.data.lastModified
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>Mobile Engineering Standards</title>
-    <link>{`${siteRoot}${base}/`}</link>
+    <Fragment set:html={`<link>${siteRoot}${base}/</link>`} />
     <description>Measurable production standards for mobile apps on Android and iOS: universal budgets, platform rules, five stack tracks, enforceable tooling, and a verified Expo starter.</description>
     <lastBuildDate>{rssDate(latestDate)}</lastBuildDate>
     <language>en-US</language>
@@ -31,7 +31,7 @@ const latestDate = sorted[0]?.data.publishedDate ?? sorted[0]?.data.lastModified
     {sorted.map((entry) => (
       <item>
         <title>{entry.data.title}</title>
-        <link>{`${siteRoot}${base}/docs/${entry.id}/`}</link>
+        <Fragment set:html={`<link>${siteRoot}${base}/docs/${entry.id}/</link>`} />
         <guid isPermaLink="true">{`${siteRoot}${base}/docs/${entry.id}/`}</guid>
         <pubDate>{rssDate(entry.data.publishedDate)}</pubDate>
         <description>{entry.data.description}</description>
