@@ -115,5 +115,5 @@ Keep pull requests cheap and production builds deliberate:
   pull-request workflows.
 
 Pin every third-party action to a full commit SHA with a version
-comment (for example `actions/checkout@<sha> # v4`), and keep validation
+comment (for example `actions/checkout@<sha> # v7`), and keep validation
 credentials separate from publishing credentials.
